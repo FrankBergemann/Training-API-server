@@ -1,0 +1,21 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/typescript-node
+{
+	"name": "Training nestjs",
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "api",
+	"workspaceFolder": "/workspaces/training-nestjs",
+	// Node.js and the Nest CLI come from the dedicated image (see ./Dockerfile), no extra features needed
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-azuretools.vscode-docker",
+				"anthropic.claude-code"
+			]
+		}
+	},
+	"initializeCommand": "docker network create common_network || echo common_network already exists && docker build -f .devcontainer/Dockerfile --target dev -t training-nestjs-dev ."
+//	"postCreateCommand": "npm install"
+//	,
+//	"postCreateCommand": []
+}

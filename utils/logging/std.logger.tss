@@ -1,0 +1,7 @@
+import { Logger } from '@nestjs/common';
+
+const logger = new Logger('MyContext');
+
+logger.log('Normal log');
+logger.warn('Warning log');
+logger.error('Error log', new Error().stack);

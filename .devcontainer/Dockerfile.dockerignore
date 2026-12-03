@@ -1,0 +1,13 @@
+.git
+.github
+.vscode
+.gitignore
+.devcontainer
+Dockerfile
+*.log
+*.md
+.env
+coverage
+tmp
+build
+node_modules
