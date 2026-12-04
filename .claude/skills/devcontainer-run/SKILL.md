@@ -63,4 +63,4 @@ docker logs --tail 40 "$C"
 ```
 
 If the app stops with `Environment variable ... is not set, see .env`, the secrets in `.env` are missing.
-Tell the user. Never print, copy or invent `.env` values.
+Tell the user, and offer to fill it with the `setup-env` skill. Never print, copy or invent `.env` values by hand.
