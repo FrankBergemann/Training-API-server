@@ -19,7 +19,7 @@ async function resetDatabase(): Promise<void> {
   try {
     // Drop gherkin_steps table first (if it exists)
     await pool.query('DROP TABLE IF EXISTS gherkin_steps CASCADE;');
-    console.log('✓ Dropped gherkin_steps table');
+    // console.log('✓ Dropped gherkin_steps table');
   } catch (error) {
     console.error('Error dropping gherkin_steps:', error);
   } finally {
@@ -28,21 +28,21 @@ async function resetDatabase(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  console.log('\n╔════════════════════════════════════════════════════════════╗');
-  console.log('║            RESET DATABASE & CREATE ALL TABLES             ║');
-  console.log('╚════════════════════════════════════════════════════════════╝\n');
+  // console.log('\n╔════════════════════════════════════════════════════════════╗');
+  // console.log('║            RESET DATABASE & CREATE ALL TABLES             ║');
+  // console.log('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
-    console.log('🗂️  Resetting database...\n');
+    // console.log('🗂️  Resetting database...\n');
     await resetDatabase();
     
-    console.log('\n🗂️  Creating all tables...\n');
+    // console.log('\n🗂️  Creating all tables...\n');
     await createUsersTable();
     await createProductsTable();
     await createTestDataTable();
     await createLocatorsTable();
     await createGherkinStepsTable();
-    console.log('\n✅ Database reset and all tables created successfully!\n');
+    // console.log('\n✅ Database reset and all tables created successfully!\n');
   } catch (error) {
     console.error('❌ Error:', error);
     process.exit(1);

@@ -44,7 +44,7 @@ export async function createProduct(product: Product): Promise<Product> {
     ];
 
     const result = await pool.query(query, values);
-    console.log(`✓ Product created: ${product.product_name} (ID: ${result.rows[0].id})`);
+    // console.log(`✓ Product created: ${product.product_name} (ID: ${result.rows[0].id})`);
     return result.rows[0];
   } catch (error) {
     console.error('✗ Error creating product:', error);
@@ -67,7 +67,7 @@ export async function getProductById(productId: number): Promise<Product | null>
     const result = await pool.query(query, [productId]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ Product with ID ${productId} not found`);
+      // console.log(`⚠ Product with ID ${productId} not found`);
       return null;
     }
 
@@ -93,7 +93,7 @@ export async function getProductBySku(sku: string): Promise<Product | null> {
     const result = await pool.query(query, [sku]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ Product with SKU ${sku} not found`);
+      // console.log(`⚠ Product with SKU ${sku} not found`);
       return null;
     }
 
@@ -123,7 +123,7 @@ export async function getAllProducts(limit: number = 100, offset: number = 0): P
     `;
 
     const result = await pool.query(query, [limit, offset]);
-    console.log(`✓ Retrieved ${result.rows.length} products`);
+    // console.log(`✓ Retrieved ${result.rows.length} products`);
     return result.rows;
   } catch (error) {
     console.error('✗ Error fetching all products:', error);
@@ -149,7 +149,7 @@ export async function getAllProductNames(limit: number = 100, offset: number = 0
     `;
 
     const result = await pool.query(query, [limit, offset, category ?? null]);
-    console.log(`✓ Retrieved ${result.rows.length} product names` + (category === undefined ? '' : ` in category '${category}'`));
+    // console.log(`✓ Retrieved ${result.rows.length} product names` + (category === undefined ? '' : ` in category '${category}'`));
     return result.rows;
   } catch (error) {
     console.error('✗ Error fetching all product names:', error);
@@ -189,7 +189,7 @@ export async function getProductsCnt(): Promise<number> {
   try {
     const query = 'SELECT COUNT(*) as count FROM products;';
     const result = await pool.query(query);
-    console.log(`✓ Found ${result.rows[0].count} products`);
+    // console.log(`✓ Found ${result.rows[0].count} products`);
     return parseInt(result.rows[0].count);
   } catch (error) {
     console.error('✗ Error counting products:', error);
@@ -210,7 +210,7 @@ export async function getProductsByCategory(category: string): Promise<Product[]
   try {
     const query = 'SELECT * FROM products WHERE category = $1 ORDER BY created_at DESC;';
     const result = await pool.query(query, [category]);
-    console.log(`✓ Found ${result.rows.length} products in category '${category}'`);
+    // console.log(`✓ Found ${result.rows.length} products in category '${category}'`);
     return result.rows;
   } catch (error) {
     console.error('✗ Error fetching products by category:', error);
@@ -274,7 +274,7 @@ export async function updateProduct(productId: number, updates: Partial<Product>
       throw new Error(`Product with ID ${productId} not found`);
     }
 
-    console.log(`✓ Product ${productId} updated successfully`);
+    // console.log(`✓ Product ${productId} updated successfully`);
     return result.rows[0];
   } catch (error) {
     console.error('✗ Error updating product:', error);
@@ -297,11 +297,11 @@ export async function deleteProduct(productId: number): Promise<boolean> {
     const result = await pool.query(query, [productId]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ Product with ID ${productId} not found`);
+      // console.log(`⚠ Product with ID ${productId} not found`);
       return false;
     }
 
-    console.log(`✓ Product ${productId} deleted successfully`);
+    // console.log(`✓ Product ${productId} deleted successfully`);
     return true;
   } catch (error) {
     console.error('✗ Error deleting product:', error);
@@ -321,7 +321,7 @@ export async function deleteAllProducts(): Promise<number> {
   try {
     const query = 'DELETE FROM products;';
     const result = await pool.query(query);
-    console.log(`✓ Deleted ${result.rowCount} products`);
+    // console.log(`✓ Deleted ${result.rowCount} products`);
     return result.rowCount || 0;
   } catch (error) {
     console.error('✗ Error deleting all products:', error);

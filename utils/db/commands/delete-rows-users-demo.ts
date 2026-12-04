@@ -9,21 +9,21 @@ import {
  * ============================================================
  */
 async function deleteAllUsersMain(): Promise<void> {
-  console.log('\n╔════════════════════════════════════════════════════════════╗');
-  console.log('║                  DELETE OPERATION                           ║');
-  console.log('╚════════════════════════════════════════════════════════════╝\n');
+  // console.log('\n╔════════════════════════════════════════════════════════════╗');
+  // console.log('║                  DELETE OPERATION                           ║');
+  // console.log('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
-    console.log('🧹 DELETE all data in all tables ...');
+    // console.log('🧹 DELETE all data in all tables ...');
     const deletedUsers = await deleteAllUsers();
 
-    console.log(`\n✅ Cleanup complete:`);
-    console.log(`  - Deleted ${deletedUsers} users`);
+    // console.log(`\n✅ Cleanup complete:`);
+    // console.log(`  - Deleted ${deletedUsers} users`);
 
     // Verify deletion of Users
-    console.log('\n🔍 Verifying deletion...');
+    // console.log('\n🔍 Verifying deletion...');
     const remainingUsers = await getAllUsers();
-    console.log(`Remaining users: ${remainingUsers.length}`, '\n');
+    // console.log(`Remaining users: ${remainingUsers.length}`, '\n');
 
   } catch (error) {
     console.error('❌ Error during cleanup:', error);
@@ -39,9 +39,9 @@ async function main(): Promise<void> {
   try {
     await deleteAllUsersMain();
 
-    console.log('\n╔════════════════════════════════════════════════════════════╗');
-    console.log('║            ✅ DELETE USERS DEMONSTRATION COMPLETED                 ║');
-    console.log('╚════════════════════════════════════════════════════════════╝\n');
+    // console.log('\n╔════════════════════════════════════════════════════════════╗');
+    // console.log('║            ✅ DELETE USERS DEMONSTRATION COMPLETED                 ║');
+    // console.log('╚════════════════════════════════════════════════════════════╝\n');
   } catch (error) {
     console.error('❌ Fatal error:', error);
     process.exit(1);

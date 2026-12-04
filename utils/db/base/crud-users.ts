@@ -32,7 +32,7 @@ export async function createUser(user: User): Promise<User> {
   const pool = createDatabasePool();
 
   try {
-    console.log('crud-users.ts: Creating user:', user);
+    // console.log('crud-users.ts: Creating user:', user);
 //    logger.log('Creating user:', user);
 
     const query = `
@@ -48,9 +48,9 @@ export async function createUser(user: User): Promise<User> {
       user.status || 'active',
       user.is_active !== undefined ? user.is_active : true,
     ];
-    console.log('crud-users.ts: values:', values);
+    // console.log('crud-users.ts: values:', values);
     const result = await pool.query(query, values);
-    console.log(`✓ User created: ${user.email} (ID: ${result.rows[0].id})`);
+    // console.log(`✓ User created: ${user.email} (ID: ${result.rows[0].id})`);
     return result.rows[0];
   } catch (error) {
     console.error('✗ Error creating user:', error);
@@ -73,7 +73,7 @@ export async function getUserById(userId: number): Promise<User | null> {
     const result = await pool.query(query, [userId]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ User with ID ${userId} not found`);
+      // console.log(`⚠ User with ID ${userId} not found`);
       return null;
     }
 
@@ -94,7 +94,7 @@ export async function getUserByName(name: string): Promise<User | null> {
     const result = await pool.query(query, [name]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ User with ID ${name} not found`);
+      // console.log(`⚠ User with ID ${name} not found`);
       return null;
     }
 
@@ -141,7 +141,7 @@ export async function getUserByEmail(email: string): Promise<User | null> {
     const result = await pool.query(query, [email]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ User with email ${email} not found`);
+      // console.log(`⚠ User with email ${email} not found`);
       return null;
     }
 
@@ -171,7 +171,7 @@ export async function getAllUsers(limit: number = 100, offset: number = 0): Prom
     `;
 
     const result = await pool.query(query, [limit, offset]);
-    console.log(`✓ Retrieved ${result.rows.length} users`);
+    // console.log(`✓ Retrieved ${result.rows.length} users`);
     return result.rows;
   } catch (error) {
     console.error('✗ Error fetching all users:', error);
@@ -192,7 +192,7 @@ export async function getAllUserNames(limit: number = 100, offset: number = 0): 
     `;
 
     const result = await pool.query(query, [limit, offset]);
-    console.log(`✓ Retrieved ${result.rows.length} user names`);
+    // console.log(`✓ Retrieved ${result.rows.length} user names`);
     return result.rows;
   } catch (error) {
     console.error('✗ Error fetching all users:', error);
@@ -213,7 +213,7 @@ export async function getUsersByStatus(status: string): Promise<User[]> {
   try {
     const query = 'SELECT * FROM users WHERE status = $1 ORDER BY created_at DESC;';
     const result = await pool.query(query, [status]);
-    console.log(`✓ Found ${result.rows.length} users with status '${status}'`);
+    // console.log(`✓ Found ${result.rows.length} users with status '${status}'`);
     return result.rows;
   } catch (error) {
     console.error('✗ Error fetching users by status:', error);
@@ -233,7 +233,7 @@ export async function getUsersCnt(): Promise<number> {
   try {
     const query = 'SELECT COUNT(*) as count FROM users;';
     const result = await pool.query(query);
-    console.log(`✓ Found ${result.rows[0].count} users'`);
+    // console.log(`✓ Found ${result.rows[0].count} users'`);
     return parseInt(result.rows[0].count);
   } catch (error) {
     console.error('✗ Error fetching users by status:', error);
@@ -298,7 +298,7 @@ export async function updateUser(userId: number, updates: UpdateUserDto): Promis
       throw new Error(`User with ID ${userId} not found`);
     }
 
-    console.log(`✓ User ${userId} updated successfully`);
+    // console.log(`✓ User ${userId} updated successfully`);
     return result.rows[0];
   } catch (error) {
     console.error('✗ Error updating user:', error);
@@ -358,7 +358,7 @@ export async function updateUserByName(name: string, updates: UpdateUserDto): Pr
       throw new Error(`User with name ${name} not found`);
     }
 
-    console.log(`✓ User ${name} updated successfully`);
+    // console.log(`✓ User ${name} updated successfully`);
     return result.rows[0];
   } catch (error) {
     console.error('✗ Error updating user:', error);
@@ -382,11 +382,11 @@ export async function deleteUser(userId: number): Promise<boolean> {
     const result = await pool.query(query, [userId]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ User with ID ${userId} not found`);
+      // console.log(`⚠ User with ID ${userId} not found`);
       return false;
     }
 
-    console.log(`✓ User ${userId} deleted successfully`);
+    // console.log(`✓ User ${userId} deleted successfully`);
     return true;
   } catch (error) {
     console.error('✗ Error deleting user:', error);
@@ -403,10 +403,10 @@ export async function deleteUserByName(name: string): Promise<boolean> {
     const result = await pool.query(query, [name]);
 
     if (result.rows.length === 0) {
-      console.log(`⚠ User with name ${name} not found`);
+      // console.log(`⚠ User with name ${name} not found`);
       return false;
     } 
-    console.log(`✓ User ${name} deleted successfully`);
+    // console.log(`✓ User ${name} deleted successfully`);
     return true;
   } catch (error) {
     console.error('✗ Error deleting user:', error);
@@ -426,7 +426,7 @@ export async function deleteAllUsers(): Promise<number> {
   try {
     const query = 'DELETE FROM users;';
     const result = await pool.query(query);
-    console.log(`✓ Deleted ${result.rowCount} users`);
+    // console.log(`✓ Deleted ${result.rowCount} users`);
     return result.rowCount || 0;
   } catch (error) {
     console.error('✗ Error deleting all users:', error);

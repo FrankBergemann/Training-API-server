@@ -54,7 +54,7 @@ export async function stopPostgresDatabase(): Promise<void> {
       'stop',
       'db',
     ]);
-    console.log('✓ PostgreSQL database stopped successfully');
+    // console.log('✓ PostgreSQL database stopped successfully');
   } catch (error) {
     console.error('✗ Error stopping PostgreSQL database:', error);
     throw error;
@@ -108,7 +108,7 @@ export async function createUsersTable(): Promise<void> {
     `;
 
     await pool.query(query);
-    console.log('✓ Users table created successfully');
+    // console.log('✓ Users table created successfully');
   } catch (error) {
     console.error('✗ Error creating users table:', error);
     throw error;
@@ -148,7 +148,7 @@ export async function createProductsTable(): Promise<void> {
     `;
 
     await pool.query(query);
-    console.log('✓ Products table created successfully');
+    // console.log('✓ Products table created successfully');
   } catch (error) {
     console.error('✗ Error creating products table:', error);
     throw error;
@@ -206,7 +206,7 @@ export async function createPurchasesTable(): Promise<void> {
     `;
 
     await pool.query(query);
-    console.log('✓ Purchases table created successfully');
+    // console.log('✓ Purchases table created successfully');
   } catch (error) {
     console.error('✗ Error creating purchases table:', error);
     throw error;
@@ -236,7 +236,7 @@ export async function createTestDataTable(): Promise<void> {
     `;
 
     await pool.query(query);
-    console.log('✓ Test data table created successfully');
+    // console.log('✓ Test data table created successfully');
   } catch (error) {
     console.error('✗ Error creating test_data table:', error);
     throw error;
@@ -260,7 +260,7 @@ export async function createLocatorsTable(): Promise<void> {
     `;
 
     await pool.query(query);
-    console.log('✓ Locators table created successfully');
+    // console.log('✓ Locators table created successfully');
   } catch (error) {
     console.error('✗ Error creating locators table:', error);
     throw error;
@@ -287,7 +287,7 @@ export async function createGherkinStepsTable(): Promise<void> {
     `;
 
     await pool.query(query);
-    console.log('✓ gherkin_steps table created successfully');
+    // console.log('✓ gherkin_steps table created successfully');
   } catch (error) {
     console.error('✗ Error creating gherkin_steps table:', error);
     throw error;
@@ -328,7 +328,7 @@ export async function listTables(): Promise<string[]> {
       }
     }
 
-    console.log('Available tables:', tables);
+    // console.log('Available tables:', tables);
     return tables;
   } catch (error) {
     console.error('✗ Error listing tables:', error);
@@ -353,7 +353,7 @@ export async function dropTable(tableName: string): Promise<void> {
   try {
     const query = `DROP TABLE IF EXISTS ${tableName} CASCADE;`;
     await pool.query(query);
-    console.log(`✓ Table '${tableName}' dropped successfully`);
+    // console.log(`✓ Table '${tableName}' dropped successfully`);
   } catch (error) {
     console.error(`✗ Error dropping table '${tableName}':`, error);
     throw error;
@@ -379,7 +379,7 @@ export async function dropAllTables(): Promise<{ droppedCount: number; tables: s
         const query = `DROP TABLE IF EXISTS ${tableName} CASCADE;`;
         await pool.query(query);
         droppedTables.push(tableName);
-        console.log(`✓ Table '${tableName}' dropped`);
+        // console.log(`✓ Table '${tableName}' dropped`);
       } catch (error) {
         console.error(`⚠ Error dropping table '${tableName}':`, error);
       } finally {
@@ -387,9 +387,9 @@ export async function dropAllTables(): Promise<{ droppedCount: number; tables: s
       }
     }
 
-    console.log(
-      `✓ Dropped ${droppedTables.length}/${tables.length} tables: ${droppedTables.join(', ')}`,
-    );
+    // console.log(
+      // `✓ Dropped ${droppedTables.length}/${tables.length} tables: ${droppedTables.join(', ')}`,
+    // );
     return {
       droppedCount: droppedTables.length,
       tables: droppedTables,
@@ -422,7 +422,7 @@ export async function dropSpecificTables(tableNames: string[]): Promise<{
         const query = `DROP TABLE IF EXISTS ${tableName} CASCADE;`;
         await pool.query(query);
         droppedTables.push(tableName);
-        console.log(`✓ Table '${tableName}' dropped`);
+        // console.log(`✓ Table '${tableName}' dropped`);
       } catch (error) {
         failedTables.push(tableName);
         console.error(`✗ Error dropping table '${tableName}':`, error);
@@ -431,9 +431,9 @@ export async function dropSpecificTables(tableNames: string[]): Promise<{
       }
     }
 
-    console.log(
-      `✓ Dropped ${droppedTables.length}/${tableNames.length} tables: ${droppedTables.join(', ')}`,
-    );
+    // console.log(
+      // `✓ Dropped ${droppedTables.length}/${tableNames.length} tables: ${droppedTables.join(', ')}`,
+    // );
 
     if (failedTables.length > 0) {
       console.warn(`⚠ Failed to drop ${failedTables.length} tables: ${failedTables.join(', ')}`);
@@ -459,7 +459,7 @@ export async function dropUsersTable(): Promise<void> {
   try {
     const query = `DROP TABLE IF EXISTS users CASCADE;`;
     await pool.query(query);
-    console.log('✓ Users table dropped successfully');
+    // console.log('✓ Users table dropped successfully');
   } catch (error) {
     console.error('✗ Error dropping users table:', error);
     throw error;
@@ -477,7 +477,7 @@ export async function dropPurchasesTable(): Promise<void> {
   try {
     const query = `DROP TABLE IF EXISTS purchases CASCADE;`;
     await pool.query(query);
-    console.log('✓ Purchases table dropped successfully');
+    // console.log('✓ Purchases table dropped successfully');
   } catch (error) {
     console.error('✗ Error dropping purchases table:', error);
     throw error;
@@ -495,7 +495,7 @@ export async function dropProductsTable(): Promise<void> {
   try {
     const query = `DROP TABLE IF EXISTS products CASCADE;`;
     await pool.query(query);
-    console.log('✓ Products table dropped successfully');
+    // console.log('✓ Products table dropped successfully');
   } catch (error) {
     console.error('✗ Error dropping products table:', error);
     throw error;
@@ -513,7 +513,7 @@ export async function dropTestDataTable(): Promise<void> {
   try {
     const query = `DROP TABLE IF EXISTS test_data CASCADE;`;
     await pool.query(query);
-    console.log('✓ Test data table dropped successfully');
+    // console.log('✓ Test data table dropped successfully');
   } catch (error) {
     console.error('✗ Error dropping test_data table:', error);
     throw error;
@@ -528,7 +528,7 @@ export async function dropLocatorsTable(): Promise<void> {
   try {
     const query = `DROP TABLE IF EXISTS locators CASCADE;`;
     await pool.query(query);
-    console.log('✓ locators table dropped successfully');
+    // console.log('✓ locators table dropped successfully');
   } catch (error) {
     console.error('✗ Error dropping locators table:', error);
     throw error;
@@ -541,7 +541,7 @@ export async function dropGherkinStepsTable(): Promise<void> {
   try {
     const query = `DROP TABLE IF EXISTS gherkin_steps CASCADE;`;
     await pool.query(query);
-    console.log('✓ gherkin_steps table dropped successfully');
+    // console.log('✓ gherkin_steps table dropped successfully');
   } catch (error) {
     console.error('✗ Error dropping gherkin_steps table:', error);
     throw error;
@@ -558,7 +558,7 @@ export async function testDatabaseConnection(): Promise<boolean> {
 
   try {
     const result = await pool.query('SELECT NOW();');
-    console.log('✓ Database connection successful. Server time:', result.rows[0].now);
+    // console.log('✓ Database connection successful. Server time:', result.rows[0].now);
     return true;
   } catch (error) {
     console.error('✗ Database connection failed:', error);
