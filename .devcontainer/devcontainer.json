@@ -5,6 +5,9 @@
 	"dockerComposeFile": "docker-compose.yml",
 	"service": "api",
 	"workspaceFolder": "/workspaces/training-nestjs",
+	"features": {
+		"ghcr.io/devcontainers/features/github-cli:1": {}
+	},
 	// Node.js and the Nest CLI come from the dedicated image (see ./Dockerfile), no extra features needed
 	"customizations": {
 		"vscode": {
