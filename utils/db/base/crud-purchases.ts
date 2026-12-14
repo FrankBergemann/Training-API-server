@@ -350,7 +350,11 @@ export async function getPurchasesCnt(): Promise<number> {
 
 /**
  * Update a purchase (partial update)
- * total_price is recomputed from the current product price when product_id or quantity changes
+ * Only the given fields are set. A purchase keeps the category and the unit price it was bought at:
+ * - product_id given: category (trigger purchases_set_category) and total_price come from the product's current
+ *   category and price, times the new or kept quantity
+ * - only quantity given: total_price = unit price of the purchase (total_price / quantity) * new quantity;
+ *   product_id is not set, so the trigger doesn't fire and the category stays
  * @param purchaseId - ID of purchase to update
  * @param updates - Object containing fields to update (user_id, product_id, quantity)
  * @returns Updated purchase object or null if not found
@@ -367,17 +371,20 @@ export async function updatePurchase(purchaseId: number, updates: Partial<Purcha
       fields.push(`user_id = $${paramCount++}`);
       values.push(updates.user_id);
     }
-    if (updates.product_id !== undefined || updates.quantity !== undefined) {
-      const productParam = `$${paramCount++}::integer`;
-      values.push(updates.product_id ?? null);
-      const quantityParam = `$${paramCount++}::integer`;
-      values.push(updates.quantity ?? null);
-
-      const productId = `COALESCE(${productParam}, product_id)`;
-      const quantity = `COALESCE(${quantityParam}, quantity)`;
-      fields.push(`product_id = ${productId}`);
+    // On the right-hand side of SET, quantity and total_price are the values before the update
+    let quantity = 'quantity';
+    if (updates.quantity !== undefined) {
+      quantity = `$${paramCount++}::integer`;
+      values.push(updates.quantity);
       fields.push(`quantity = ${quantity}`);
+    }
+    if (updates.product_id !== undefined) {
+      const productId = `$${paramCount++}::integer`;
+      values.push(updates.product_id);
+      fields.push(`product_id = ${productId}`);
       fields.push(`total_price = (SELECT price FROM products WHERE id = ${productId}) * ${quantity}`);
+    } else if (updates.quantity !== undefined) {
+      fields.push(`total_price = total_price / quantity * ${quantity}`);
     }
 
     if (fields.length === 0) {

@@ -15,6 +15,7 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { CustomLogger } from '../../utils/logging/custom.logger';
 import { mapDbError } from '../common/db/map-db-error';
+import { isDbInteger } from '../common/db/db-integer';
 
 
 @Injectable()
@@ -27,7 +28,8 @@ export class ProductsService {
   }
 
   async getProductById(id: number) : Promise<Product> {
-    const product = await getProductById(id);
+    // An id beyond the INTEGER range cannot exist; asking the database would fail with error 22003
+    const product = isDbInteger(id) ? await getProductById(id) : null;
     this.logger.log('products.service.ts: Get product by id:' + id + " product = " + JSON.stringify(product));
     if (!product) {
       throw new NotFoundException(`Product with id ${id} not found`);
@@ -71,7 +73,7 @@ export class ProductsService {
 
   async deleteProductById(id: number): Promise<boolean> {
     this.logger.log('products.service.ts: Deleting product by id:' + id);
-    if (!await deleteProduct(id)) {
+    if (!isDbInteger(id) || !await deleteProduct(id)) {
       throw new NotFoundException(`Product with id ${id} not found`);
     }
     return true;

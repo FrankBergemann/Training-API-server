@@ -39,8 +39,8 @@ export async function createProduct(product: Product): Promise<Product> {
       product.product_name,
       product.sku,
       product.price,
-      product.quantity || 0,
-      product.category || null,
+      product.quantity ?? 0,
+      product.category ?? null,
     ];
 
     const result = await pool.query(query, values);

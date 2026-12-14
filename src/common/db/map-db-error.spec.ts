@@ -25,6 +25,7 @@ describe('mapDbError', () => {
     ['users_email_key', 'email', 'john@example.com', 'User with email john@example.com already exists'],
     ['users_email_lower_key', 'lower((email)::text)', 'john@example.com', 'User with email john@example.com already exists (ignoring case)'],
     ['products_sku_key', 'sku', 'FRU-BAN-001', 'Product with sku FRU-BAN-001 already exists'],
+    ['products_sku_lower_key', 'lower((sku)::text)', 'fru-ban-001', 'Product with sku fru-ban-001 already exists (ignoring case)'],
   ])('maps a violation of %s to 409', async (constraint, column, value, expectedMessage) => {
     const result = mapDbError(() => Promise.reject(uniqueViolation(constraint, column, value)));
     await expect(result).rejects.toBeInstanceOf(ConflictException);
@@ -42,6 +43,17 @@ describe('mapDbError', () => {
     const result = mapDbError(() => Promise.reject(pgError({ code: '23503', message })));
     await expect(result).rejects.toBeInstanceOf(BadRequestException);
     await expect(result).rejects.toThrow(message);
+  });
+
+  it('maps a violation of purchases_user_id_fkey to 400 with the unknown user id', async () => {
+    const result = mapDbError(() => Promise.reject(pgError({
+      code: '23503',
+      message: 'insert or update on table "purchases" violates foreign key constraint "purchases_user_id_fkey"',
+      constraint: 'purchases_user_id_fkey',
+      detail: 'Key (user_id)=(123) is not present in table "users".',
+    })));
+    await expect(result).rejects.toBeInstanceOf(BadRequestException);
+    await expect(result).rejects.toThrow('User with id 123 does not exist');
   });
 
   it.each([

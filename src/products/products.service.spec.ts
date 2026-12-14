@@ -44,4 +44,21 @@ describe('ProductsService', () => {
       await expect(service.getProductIdByName('Name')).rejects.toThrow('Product name Name is not unique (ids: 7, 9)');
     });
   });
+
+  // Ids beyond the INTEGER range are answered without the database, so the real crud functions are never reached
+  describe.each([2147483648, -2147483649])('id %p beyond the INTEGER range', (id) => {
+    const message = `Product with id ${id} not found`;
+
+    it('is unknown to getProductById', async () => {
+      await expect(service.getProductById(id)).rejects.toThrow(new NotFoundException(message));
+    });
+
+    it('is unknown to updateProductById', async () => {
+      await expect(service.updateProductById(id, { price: 1 })).rejects.toThrow(new NotFoundException(message));
+    });
+
+    it('is unknown to deleteProductById', async () => {
+      await expect(service.deleteProductById(id)).rejects.toThrow(new NotFoundException(message));
+    });
+  });
 });

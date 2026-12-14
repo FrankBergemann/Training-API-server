@@ -1924,17 +1924,21 @@
             "description": "at most 2 decimal places"
           },
           "product_name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "sku": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100
           },
           "quantity": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 2147483647
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100
           }
         },
         "required": [
@@ -1955,17 +1959,21 @@
             "description": "at most 2 decimal places"
           },
           "product_name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "sku": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100
           },
           "quantity": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 2147483647
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 100
           }
         }
       },
@@ -2079,15 +2087,18 @@
         "properties": {
           "user_id": {
             "type": "number",
+            "maximum": 2147483647,
             "minimum": 1
           },
           "product_id": {
             "type": "number",
+            "maximum": 2147483647,
             "minimum": 1
           },
           "quantity": {
             "type": "number",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 2147483647
           }
         },
         "required": [
@@ -2101,15 +2112,18 @@
         "properties": {
           "user_id": {
             "type": "number",
+            "maximum": 2147483647,
             "minimum": 1
           },
           "product_id": {
             "type": "number",
+            "maximum": 2147483647,
             "minimum": 1
           },
           "quantity": {
             "type": "number",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 2147483647
           }
         }
       },

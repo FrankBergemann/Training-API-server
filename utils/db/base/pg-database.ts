@@ -150,6 +150,8 @@ export async function createProductsTable(): Promise<void> {
     `;
 
     await pool.query(query);
+    // Skus are unique regardless of case, products_sku_key only compares them case-sensitively
+    await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS products_sku_lower_key ON products (LOWER(sku));');
     // console.log('✓ Products table created successfully');
   } catch (error) {
     console.error('✗ Error creating products table:', error);
