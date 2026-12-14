@@ -44,7 +44,7 @@ export async function createUser(user: User): Promise<User> {
     const values = [
       user.name,
       user.email,
-      user.age || null,
+      user.age ?? null,
       user.status || 'active',
       user.is_active !== undefined ? user.is_active : true,
     ];

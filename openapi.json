@@ -1799,15 +1799,18 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "email": {
             "type": "string",
+            "maxLength": 255,
             "format": "email"
           },
           "age": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 2147483647
           },
           "status": {
             "type": "string",
@@ -1829,15 +1832,18 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "email": {
             "type": "string",
+            "maxLength": 255,
             "format": "email"
           },
           "age": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 2147483647
           },
           "status": {
             "type": "string",

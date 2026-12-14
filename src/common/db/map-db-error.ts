@@ -6,6 +6,8 @@ const PG_CLIENT_ERRORS = new Set([
   '23503', // foreign_key_violation, unknown user_id / product_id
   '23514', // check_violation, quantity <= 0
   '22P02', // invalid_text_representation, non-numeric id
+  '22001', // string_data_right_truncation, value longer than its VARCHAR column
+  '22003', // numeric_value_out_of_range, e.g. age beyond INTEGER
 ]);
 
 const PG_UNIQUE_VIOLATION = '23505';
@@ -14,6 +16,7 @@ const PG_UNIQUE_VIOLATION = '23505';
 const UNIQUE_CONSTRAINT_MESSAGES: Record<string, (value: string) => string> = {
   users_name_key: (value) => `User with name ${value} already exists`,
   users_email_key: (value) => `User with email ${value} already exists`,
+  users_email_lower_key: (value) => `User with email ${value} already exists (ignoring case)`,
   products_sku_key: (value) => `Product with sku ${value} already exists`,
 };
 

@@ -108,6 +108,8 @@ export async function createUsersTable(): Promise<void> {
     `;
 
     await pool.query(query);
+    // Email addresses are unique regardless of case, users_email_key only compares them case-sensitively
+    await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_key ON users (LOWER(email));');
     // console.log('✓ Users table created successfully');
   } catch (error) {
     console.error('✗ Error creating users table:', error);

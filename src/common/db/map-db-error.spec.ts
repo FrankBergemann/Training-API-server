@@ -23,6 +23,7 @@ describe('mapDbError', () => {
   it.each([
     ['users_name_key', 'name', 'John', 'User with name John already exists'],
     ['users_email_key', 'email', 'john@example.com', 'User with email john@example.com already exists'],
+    ['users_email_lower_key', 'lower((email)::text)', 'john@example.com', 'User with email john@example.com already exists (ignoring case)'],
     ['products_sku_key', 'sku', 'FRU-BAN-001', 'Product with sku FRU-BAN-001 already exists'],
   ])('maps a violation of %s to 409', async (constraint, column, value, expectedMessage) => {
     const result = mapDbError(() => Promise.reject(uniqueViolation(constraint, column, value)));
@@ -39,6 +40,15 @@ describe('mapDbError', () => {
   it('maps a foreign key violation to 400 with the pg message', async () => {
     const message = 'insert or update on table "purchases" violates foreign key constraint "purchases_product_id_fkey"';
     const result = mapDbError(() => Promise.reject(pgError({ code: '23503', message })));
+    await expect(result).rejects.toBeInstanceOf(BadRequestException);
+    await expect(result).rejects.toThrow(message);
+  });
+
+  it.each([
+    ['22001', 'value too long for type character varying(255)'],
+    ['22003', 'value "2147483648" is out of range for type integer'],
+  ])('maps the data error %s to 400 with the pg message', async (code, message) => {
+    const result = mapDbError(() => Promise.reject(pgError({ code, message })));
     await expect(result).rejects.toBeInstanceOf(BadRequestException);
     await expect(result).rejects.toThrow(message);
   });
