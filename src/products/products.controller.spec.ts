@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
-import { CustomLogger } from '../../utils/logging/custom.logger';
 
 describe('ProductsController', () => {
   let controller: ProductsController;
@@ -11,7 +10,6 @@ describe('ProductsController', () => {
       controllers: [ProductsController],
       providers: [
         { provide: ProductsService, useValue: {} },
-        CustomLogger,
       ],
     }).compile();
 

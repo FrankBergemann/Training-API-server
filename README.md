@@ -72,14 +72,65 @@ $ npm run test:cov
 ### Further test script
 
 ```bash
-# 
-$ ./testAll.sh options
-# usage: ./testAll.sh [db|connect|api]
+$ ./testAll.sh [--debug[=area,...]] [db|api|del-all-rows|fill-all-tables]
 ```
 options:
-- db: test connectivity to postgress DB.
-- connect: test general connectivity to the nestjs API server
-- api: test implemented CRUD operations of the nestjs API server
+- db (default): test connectivity to the postgres DB and initialize it.
+- api: initialize the DB, fill the tables and test the CRUD operations of the nestjs API server (e2e tests)
+- del-all-rows: delete all rows from the tables
+- fill-all-tables: initialize the DB and fill the tables
+- --debug: also show the debug output of the DB scripts (all areas); --debug=db: only of the listed areas (see Logging)
+
+## Logging
+
+The API server and the scripts under `utils/` share one set of levels and settings.
+
+| Code | Logger | Output |
+|---|---|---|
+| API server (`src/`) | `private readonly logger = new AppLogger(ProductsService.name)` (`utils/logging/custom.logger.ts`) | console and log file, with level and context (class name) |
+| `utils/` scripts and helpers | `const log = logger('db')` (`utils/logging/debug.ts`) | console (`[db]` prefix, none for `info`) and the same log file; inside the server forwarded to its logger with context `db` |
+
+Levels, most severe first:
+
+| Level | API server | `utils/` scripts |
+|---|---|---|
+| `error` | unexpected failures, with stack trace | errors |
+| `warn` | rejected requests (failed sign-in, missing or invalid token) | warnings |
+| `info` | what the API did: create / update / delete, successful sign-ins, the startup line | progress and results of a script |
+| `log` | Nest's own lifecycle messages (modules, routes) | other informational messages |
+| `debug` | reads, request bodies, query results | details and data dumps |
+
+Settings, in the environment or in `.env` (the environment wins; the `setup-env` skill writes them to `.env`):
+
+| Variable | Default in code | `.env` | Meaning |
+|---|---|---|---|
+| `LOG_LEVEL` | `log` | `error,warn,info` | most detailed level to output (a single level means it and all more severe ones), or a comma-separated list of exactly the levels |
+| `LOG_CONTEXTS` | all | empty | class names or `utils/` areas whose `debug` messages are output, e.g. `ProductsService,db` |
+| `LOG_FILE` | `nestjs-app.log` | `nestjs-app.log` | log file of the server and the scripts; empty: console only. Unit and e2e tests don't write it from `utils/` |
+| `LOG_FILE_MAX_MB` | `10` | `10` | beyond this size the file is renamed to `<LOG_FILE>.1` and a new one is started |
+
+Examples:
+
+```bash
+# the server with debug output of the products classes and the DB helpers
+$ LOG_LEVEL=debug LOG_CONTEXTS=ProductsController,ProductsService,db npm run start:dev
+
+# a DB script with its data dumps
+$ ./testAll.sh --debug=db db
+
+# a DB script without any output except errors and warnings
+$ LOG_LEVEL=error,warn npx ts-node utils/db/base/database-init.ts
+```
+
+A line of the log file:
+
+```
+2026-01-01T10:00:00.000Z    INFO [ProductsController] Delete product 42
+```
+
+Areas of `utils/` in use: `db` (`utils/db/base`, `utils/db/commands`). A new area must be added to the header of
+`utils/logging/debug.ts` and here. Don't use `console.*` in `utils/`, except in command line tools whose output is
+read by other programs (`utils/auth/create-access-token.ts`, `utils/encryption/encryption.service.ts`).
 
 ## Deployment
 

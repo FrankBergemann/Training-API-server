@@ -1,5 +1,9 @@
 import { createUser } from '../base/crud-users';
 import { createProduct } from '../base/crud-products';
+import { logger } from '../../logging/debug';
+
+const log = logger('db');
+
 //import { createTestData } from '../base/crud-test-data';
 //import { createLocator } from '../base/crud-locators';
 //import { loadGherkinStepsFromFeatures } from '../base/crud-gherkin-steps';
@@ -10,27 +14,27 @@ import { createProduct } from '../base/crud-products';
  * ============================================================
  */
 async function demonstrateUserINSERT(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║           USERS TABLE INSERT OPERATION                       ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║           USERS TABLE INSERT OPERATION                       ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
     // CREATE - Add new users
-    // console.log('📝 CREATE - Adding new users...');
+    log.info('📝 CREATE - Adding new users...');
     const user1 = await createUser({
       name: 'Alice Johnson',
       email: 'alice@example.com',
       age: 28,
       status: 'active',
     });
-    // console.log('User 1:', user1, '\n');
+    log.debug('User 1:', user1, '\n');
 
     const user2 = await createUser({
       name: 'Bob Smith',
       email: 'bob@example.com',
       age: 35,
     });
-    // console.log('User 2:', user2, '\n');
+    log.debug('User 2:', user2, '\n');
 
     const user3 = await createUser({
       name: 'Charlie Brown',
@@ -38,9 +42,9 @@ async function demonstrateUserINSERT(): Promise<void> {
       age: 42,
       status: 'inactive',
     });
-    // console.log('User 3:', user3, '\n');
+    log.debug('User 3:', user3, '\n');
   } catch (error) {
-    console.error('❌ Error in user CRUD demo:', error);
+    log.error('❌ Error in user CRUD demo:', error);
   }
 }
 
@@ -50,13 +54,13 @@ async function demonstrateUserINSERT(): Promise<void> {
  * ============================================================
  */
 async function demonstrateProductINSERT(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║           PRODUCTS TABLE INSERT OPERATION                   ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║           PRODUCTS TABLE INSERT OPERATION                   ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
     // CREATE - Add new products
-    // console.log('📝 INSERT - Adding new products...');
+    log.info('📝 INSERT - Adding new products...');
     const product1 = await createProduct({
       product_name: 'Laptop Pro',
       sku: 'LAPTOP-001',
@@ -64,7 +68,7 @@ async function demonstrateProductINSERT(): Promise<void> {
       quantity: 50,
       category: 'Electronics',
     });
-    // console.log('Product 1:', product1, '\n');
+    log.debug('Product 1:', product1, '\n');
 
     const product2 = await createProduct({
       product_name: 'USB-C Cable',
@@ -73,7 +77,7 @@ async function demonstrateProductINSERT(): Promise<void> {
       quantity: 200,
       category: 'Accessories',
     });
-    // console.log('Product 2:', product2, '\n');
+    log.debug('Product 2:', product2, '\n');
 
     const product3 = await createProduct({
       product_name: 'Wireless Mouse',
@@ -82,9 +86,9 @@ async function demonstrateProductINSERT(): Promise<void> {
       quantity: 150,
       category: 'Accessories',
     });
-    // console.log('Product 3:', product3, '\n');
+    log.debug('Product 3:', product3, '\n');
   } catch (error) {
-    console.error('❌ Error in product CRUD demo:', error);
+    log.error('❌ Error in product CRUD demo:', error);
   }
 }
 
@@ -95,13 +99,13 @@ async function demonstrateProductINSERT(): Promise<void> {
  */
 /*
 async function demonstrateTestDataINSERT(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║          TEST_DATA TABLE INSERT OPERATION                    ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  console.log('\n╔════════════════════════════════════════════════════════════╗');
+  console.log('║          TEST_DATA TABLE INSERT OPERATION                    ║');
+  console.log('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
     // INSERT - Add test data records
-    // console.log('📝 INSERT - Adding test data records...');
+    console.log('📝 INSERT - Adding test data records...');
     const testData1 = await createTestData({
       test_name: 'login_test',
       test_value: 'admin@test.com',
@@ -109,7 +113,7 @@ async function demonstrateTestDataINSERT(): Promise<void> {
       description: 'Test admin login functionality',
       status: 'passed',
     });
-    // console.log('Test Data 1:', testData1, '\n');
+    console.log('Test Data 1:', testData1, '\n');
 
     const testData2 = await createTestData({
       test_name: 'form_validation',
@@ -118,7 +122,7 @@ async function demonstrateTestDataINSERT(): Promise<void> {
       description: 'Test email validation on signup form',
       status: 'pending',
     });
-    // console.log('Test Data 2:', testData2, '\n');
+    console.log('Test Data 2:', testData2, '\n');
 
     const testData3 = await createTestData({
       test_name: 'api_response',
@@ -127,7 +131,7 @@ async function demonstrateTestDataINSERT(): Promise<void> {
       description: 'Test API endpoint response',
       status: 'passed',
     });
-    // console.log('Test Data 3:', testData3, '\n');
+    console.log('Test Data 3:', testData3, '\n');
   } catch (error) {
     console.error('❌ Error in test data CRUD demo:', error);
   }
@@ -140,36 +144,36 @@ async function demonstrateTestDataINSERT(): Promise<void> {
  */
 /*
 async function demonstrateLocatorINSERT(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║           LOCATORS TABLE INSERT OPERATION                    ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  console.log('\n╔════════════════════════════════════════════════════════════╗');
+  console.log('║           LOCATORS TABLE INSERT OPERATION                    ║');
+  console.log('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
     // Helper function to generate random 4-digit number
     const generateRandomFourDigit = (): number => Math.floor(Math.random() * 9000) + 1000;
 
     // CREATE - Add new locators with random page variables
-    // console.log('📝 INSERT - Adding new locators...');
+    console.log('📝 INSERT - Adding new locators...');
     const locator1 = await createLocator({
       page: 'HomePage',
       page_variable: `homeButton_${generateRandomFourDigit()}`,
       page_locator: '#home-btn >> text=Home',
     });
-    // console.log('Locator 1:', locator1, '\n');
+    console.log('Locator 1:', locator1, '\n');
 
     const locator2 = await createLocator({
       page: 'LoginPage',
       page_variable: `loginForm_${generateRandomFourDigit()}`,
       page_locator: '#login-form >> input[name="username"]',
     });
-    // console.log('Locator 2:', locator2, '\n');
+    console.log('Locator 2:', locator2, '\n');
 
     const locator3 = await createLocator({
       page: 'CheckoutPage',
       page_variable: `submitBtn_${generateRandomFourDigit()}`,
       page_locator: 'button[type=submit] >> text=Complete Purchase',
     });
-    // console.log('Locator 3:', locator3, '\n');
+    console.log('Locator 3:', locator3, '\n');
   } catch (error) {
     console.error('❌ Error in locator INSERT demo:', error);
   }
@@ -182,20 +186,20 @@ async function demonstrateLocatorINSERT(): Promise<void> {
  */
 /*
 async function cleanup(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║                  CLEANUP OPERATIONS                         ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  console.log('\n╔════════════════════════════════════════════════════════════╗');
+  console.log('║                  CLEANUP OPERATIONS                         ║');
+  console.log('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
-    // console.log('🧹 Cleaning up test data...');
+    console.log('🧹 Cleaning up test data...');
     const deletedUsers = await deleteAllUsers();
     const deletedProducts = await deleteAllProducts();
     const deletedTestData = await deleteAllTestData();
 
-    // console.log(`\n✅ Cleanup complete:`);
-    // console.log(`  - Deleted ${deletedUsers} users`);
-    // console.log(`  - Deleted ${deletedProducts} products`);
-    // console.log(`  - Deleted ${deletedTestData} test data records`);
+    console.log(`\n✅ Cleanup complete:`);
+    console.log(`  - Deleted ${deletedUsers} users`);
+    console.log(`  - Deleted ${deletedProducts} products`);
+    console.log(`  - Deleted ${deletedTestData} test data records`);
   } catch (error) {
     console.error('❌ Error during cleanup:', error);
   }
@@ -216,11 +220,11 @@ async function main(): Promise<void> {
 //    await loadGherkinStepsFromFeatures();
 //    await cleanup();
 
-    // console.log('\n╔════════════════════════════════════════════════════════════╗');
-    // console.log('║            ✅ ALL DEMONSTRATIONS COMPLETED                 ║');
-    // console.log('╚════════════════════════════════════════════════════════════╝\n');
+    log.info('\n╔════════════════════════════════════════════════════════════╗');
+    log.info('║            ✅ ALL DEMONSTRATIONS COMPLETED                 ║');
+    log.info('╚════════════════════════════════════════════════════════════╝\n');
   } catch (error) {
-    console.error('❌ Fatal error:', error);
+    log.error('❌ Fatal error:', error);
     process.exit(1);
   }
 }

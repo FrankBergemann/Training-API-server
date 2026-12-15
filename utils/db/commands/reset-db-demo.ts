@@ -6,6 +6,10 @@ import {
   createLocatorsTable,
   createGherkinStepsTable,
 } from '../base/pg-database';
+import { logger } from '../../logging/debug';
+
+const log = logger('db');
+
 
 async function resetDatabase(): Promise<void> {
   const pool = new Pool({
@@ -19,32 +23,32 @@ async function resetDatabase(): Promise<void> {
   try {
     // Drop gherkin_steps table first (if it exists)
     await pool.query('DROP TABLE IF EXISTS gherkin_steps CASCADE;');
-    // console.log('✓ Dropped gherkin_steps table');
+    log.info('✓ Dropped gherkin_steps table');
   } catch (error) {
-    console.error('Error dropping gherkin_steps:', error);
+    log.error('Error dropping gherkin_steps:', error);
   } finally {
     await pool.end();
   }
 }
 
 async function main(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║            RESET DATABASE & CREATE ALL TABLES             ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║            RESET DATABASE & CREATE ALL TABLES             ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
-    // console.log('🗂️  Resetting database...\n');
+    log.info('🗂️  Resetting database...\n');
     await resetDatabase();
     
-    // console.log('\n🗂️  Creating all tables...\n');
+    log.info('\n🗂️  Creating all tables...\n');
     await createUsersTable();
     await createProductsTable();
     await createTestDataTable();
     await createLocatorsTable();
     await createGherkinStepsTable();
-    // console.log('\n✅ Database reset and all tables created successfully!\n');
+    log.info('\n✅ Database reset and all tables created successfully!\n');
   } catch (error) {
-    console.error('❌ Error:', error);
+    log.error('❌ Error:', error);
     process.exit(1);
   }
 }

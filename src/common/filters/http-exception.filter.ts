@@ -1,7 +1,8 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 import { STATUS_CODES } from 'http';
 import { ErrorResponseDto } from '../dto/error-response.dto';
+import { AppLogger } from '../../../utils/logging/custom.logger';
 
 /**
  * Sends every error as ErrorResponseDto.
@@ -10,7 +11,7 @@ import { ErrorResponseDto } from '../dto/error-response.dto';
  */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger(HttpExceptionFilter.name);
+  private readonly logger = new AppLogger(HttpExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
@@ -22,7 +23,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       const body = exception.getResponse();
       message = typeof body === 'string' ? body : ((body as { message?: string | string[] }).message ?? exception.message);
     } else {
-      this.logger.error(exception instanceof Error ? exception.stack : String(exception));
+      if (exception instanceof Error) {
+        this.logger.error(`Unhandled ${exception.name}: ${exception.message}`, exception.stack);
+      } else {
+        this.logger.error(`Unhandled exception: ${String(exception)}`);
+      }
     }
 
     const errorResponse: ErrorResponseDto = {

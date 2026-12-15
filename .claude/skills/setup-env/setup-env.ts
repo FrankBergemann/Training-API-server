@@ -1,5 +1,6 @@
 /**
  * Creates the project's .env, or fills the entries that still hold placeholders like <...>.
+ * Also adds the logging settings of the API server (LOG_*) with their defaults, if they are missing.
  * Uses the project's own code: utils/encryption/encryption.service.ts for API_USER / API_PASSWORD and
  * utils/auth/create-access-token.ts for API_ACCESS_TOKEN.
  *
@@ -22,7 +23,14 @@ type Key = (typeof KEYS)[number];
 const FIXED: Partial<Record<Key, string>> = { API_HOST: 'localhost', API_PORT: '3030' };
 const DEFAULT_USER = 'staff';
 // Same values as jwtSettings in src/auth/constants.ts, used only for the final self-check
-const JWT_CHECK = { algorithms: ['HS256' as const], issuer: 'training-nestjs', audience: 'supermarket-api' };
+const JWT_CHECK = { algorithms: ['HS256' as const], issuer: 'nestjs-basic', audience: 'supermarket-api' };
+// Logging of the API server and the utils/ scripts (utils/logging/custom.logger.ts, utils/logging/debug.ts), written
+// as its own block after the secrets. Defaults: errors, warnings and info (the API's changes and sign-ins, the results
+// the DB scripts report). Existing values are kept, an empty value too (LOG_FILE= means: no log file).
+const LOG_HEADER = '# Logging of the API server and the utils/ scripts (see README "Logging"): errors, warnings and info messages.';
+const LOG_DEFAULTS = { LOG_LEVEL: 'error,warn,info', LOG_CONTEXTS: '', LOG_FILE: 'nestjs-app.log', LOG_FILE_MAX_MB: '10' } as const;
+type LogKey = keyof typeof LOG_DEFAULTS;
+const LOG_KEYS = Object.keys(LOG_DEFAULTS) as LogKey[];
 // ---------------------------------------------------------------------------------------------------------------
 
 const PROJECT_FILES = ['utils/encryption/encryption.service.ts', 'utils/auth/create-access-token.ts', 'src/auth/constants.ts'];
@@ -52,29 +60,40 @@ function parseArgs() {
 const randomHash = () => randomBytes(16).toString('hex');
 const isPlaceholder = (v: string | undefined) => v === undefined || v.trim() === '' || /^<.*>$/.test(v.trim());
 
-function readEnv(path: string): { lines: string[]; values: Partial<Record<Key, string>> } {
+type EnvKey = Key | LogKey;
+const ALL_KEYS: readonly string[] = [...KEYS, ...LOG_KEYS];
+
+function readEnv(path: string): { lines: string[]; values: Partial<Record<EnvKey, string>> } {
   if (!existsSync(path)) return { lines: [], values: {} };
   const lines = readFileSync(path, 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
-  const values: Partial<Record<Key, string>> = {};
+  const values: Partial<Record<EnvKey, string>> = {};
   for (const line of lines) {
     const m = /^\s*([A-Z_][A-Z0-9_]*)\s*=(.*)$/.exec(line);
-    if (m && (KEYS as readonly string[]).includes(m[1])) values[m[1] as Key] = m[2].trim();
+    if (m && ALL_KEYS.includes(m[1])) values[m[1] as EnvKey] = m[2].trim();
   }
   return { lines, values };
 }
 
-// Rewrites the known keys in place, keeps every other line (comments, extra variables), appends missing keys
-function writeEnv(path: string, lines: string[], values: Record<Key, string>) {
+// Rewrites the known keys in place, keeps every other line (comments, extra variables), appends missing keys:
+// secrets at the end of the file, missing LOG_* keys as a block with its comment (or after the existing LOG_* keys' block)
+function writeEnv(path: string, lines: string[], values: Record<EnvKey, string>) {
   const out = lines.length ? [...lines] : [HEADER];
   const seen = new Set<string>();
   for (let i = 0; i < out.length; i++) {
     const m = /^\s*([A-Z_][A-Z0-9_]*)\s*=/.exec(out[i]);
-    if (m && (KEYS as readonly string[]).includes(m[1])) {
-      out[i] = `${m[1]}=${values[m[1] as Key]}`;
+    if (m && ALL_KEYS.includes(m[1])) {
+      out[i] = `${m[1]}=${values[m[1] as EnvKey]}`;
       seen.add(m[1]);
     }
   }
-  for (const key of KEYS) if (!seen.has(key)) out.push(`${key}=${values[key]}`);
+  const missingSecrets = KEYS.filter((key) => !seen.has(key)).map((key) => `${key}=${values[key]}`);
+  const lastSecret = out.reduce((last, line, i) => ((KEYS as readonly string[]).includes(line.split('=')[0]) ? i : last), -1);
+  out.splice(lastSecret >= 0 ? lastSecret + 1 : out.length, 0, ...missingSecrets);
+  const missingLog = LOG_KEYS.filter((key) => !seen.has(key)).map((key) => `${key}=${values[key]}`);
+  if (missingLog.length) {
+    if (LOG_KEYS.some((key) => seen.has(key))) out.push(...missingLog);
+    else out.push('', LOG_HEADER, ...missingLog);
+  }
   writeFileSync(path, out.join('\n') + '\n', { encoding: 'utf8', mode: 0o600 });
 }
 
@@ -104,7 +123,7 @@ function main() {
   const envPath = resolve(opts.envFile);
   const { lines, values: old } = readEnv(envPath);
   const keep = (k: Key) => !opts.force && !isPlaceholder(old[k]);
-  const v = {} as Record<Key, string>;
+  const v = {} as Record<EnvKey, string>;
   const report: string[] = [];
   const note = (k: Key, what: string) => report.push(`  ${k.padEnd(17)} ${what}`);
 
@@ -135,6 +154,14 @@ function main() {
   for (const k of ['API_HOST', 'API_PORT'] as const) {
     v[k] = keep(k) ? old[k]! : FIXED[k]!;
     note(k, keep(k) ? 'kept' : `set to ${FIXED[k]}`);
+  }
+
+  // LOG_*: not secret, existing values are kept (an empty one too), missing or <...> ones get the defaults
+  const logReport: string[] = [];
+  for (const k of LOG_KEYS) {
+    const logKept = !opts.force && old[k] !== undefined && !/^<.*>$/.test(old[k]!);
+    v[k] = logKept ? old[k]! : LOG_DEFAULTS[k];
+    logReport.push(`  ${k.padEnd(17)} ${logKept ? 'kept' : `set to '${LOG_DEFAULTS[k]}'`}`);
   }
 
   // API_ACCESS_TOKEN: kept only if it still verifies with SECRET_TOKEN and names the same user
@@ -171,7 +198,7 @@ function main() {
   if (!tokenIsUsable(v.API_ACCESS_TOKEN, v.SECRET_TOKEN, user)) fail('self-check failed: API_ACCESS_TOKEN does not verify');
 
   console.log(`${lines.length ? 'Updated' : 'Created'} ${envPath}`);
-  console.log(report.join('\n'));
+  console.log([...report, ...logReport].join('\n'));
   console.log('✓ Self-check passed: credentials decrypt with SECRET_KEY, token verifies with SECRET_TOKEN');
 }
 

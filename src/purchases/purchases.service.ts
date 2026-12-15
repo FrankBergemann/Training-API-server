@@ -21,7 +21,7 @@ import {
 import { CreatePurchaseDto } from './dto/create-purchase.dto';
 import { UpdatePurchaseDto } from './dto/update-purchase.dto';
 import { CategoryPurchasedQuantityDto, ProductPurchasedQuantityDto, UserPurchasedQuantityDto } from './dto/purchased-quantity.dto';
-import { CustomLogger } from '../../utils/logging/custom.logger';
+import { AppLogger } from '../../utils/logging/custom.logger';
 import { PgError, mapDbError } from '../common/db/map-db-error';
 import { isDbInteger } from '../common/db/db-integer';
 
@@ -52,7 +52,7 @@ async function mapPurchaseDbError<T>(dbCall: () => Promise<T>, productId: number
 @Injectable()
 export class PurchasesService {
 
-  constructor(private logger: CustomLogger){}
+  private readonly logger = new AppLogger(PurchasesService.name);
 
   async getAllPurchases(category?: string) : Promise<Purchase[]> {
     return getAllPurchases(10, 0, category);
@@ -61,7 +61,7 @@ export class PurchasesService {
   async getPurchaseById(id: number) : Promise<Purchase> {
     // An id beyond the INTEGER range cannot exist; asking the database would fail with error 22003
     const purchase = isDbInteger(id) ? await getPurchaseById(id) : null;
-    this.logger.log('purchases.service.ts: Get purchase by id:' + id + " purchase = " + JSON.stringify(purchase));
+    this.logger.debug(`Purchase ${id}: ${JSON.stringify(purchase)}`);
     if (!purchase) {
       throw new NotFoundException(`Purchase with id ${id} not found`);
     }
@@ -69,54 +69,50 @@ export class PurchasesService {
   }
 
   async getPurchasesByUserId(userId: number) : Promise<Purchase[]> {
-    this.logger.log('purchases.service.ts: Get purchases by user id:' + userId);
     return isDbInteger(userId) ? getPurchasesByUserId(userId) : [];
   }
 
   async getPurchasesByProductId(productId: number) : Promise<Purchase[]> {
-    this.logger.log('purchases.service.ts: Get purchases by product id:' + productId);
     return isDbInteger(productId) ? getPurchasesByProductId(productId) : [];
   }
 
   async getPurchasedQuantityByUserId(userId: number) : Promise<number> {
-    this.logger.log('purchases.service.ts: Get purchased quantity by user id:' + userId);
     return isDbInteger(userId) ? getPurchasedQuantityByUserId(userId) : 0;
   }
 
   async getPurchasedQuantityByProductId(productId: number) : Promise<number> {
-    this.logger.log('purchases.service.ts: Get purchased quantity by product id:' + productId);
     return isDbInteger(productId) ? getPurchasedQuantityByProductId(productId) : 0;
   }
 
   // sort undefined: the default order of the db function
   async getPurchasedQuantityPerUser(sort?: QuantitySort) : Promise<UserPurchasedQuantityDto[]> {
-    this.logger.log('purchases.service.ts: Get purchased quantity per user, sort = ' + JSON.stringify(sort));
+    this.logger.debug(`Purchased quantity per user, sort ${JSON.stringify(sort)}`);
     return getPurchasedQuantityPerUser(sort);
   }
 
   async getPurchasedQuantityPerProductName(sort?: QuantitySort) : Promise<ProductPurchasedQuantityDto[]> {
-    this.logger.log('purchases.service.ts: Get purchased quantity per product name, sort = ' + JSON.stringify(sort));
+    this.logger.debug(`Purchased quantity per product name, sort ${JSON.stringify(sort)}`);
     return getPurchasedQuantityPerProductName(sort);
   }
 
   async getPurchasedQuantityPerCategory(sort?: QuantitySort) : Promise<CategoryPurchasedQuantityDto[]> {
-    this.logger.log('purchases.service.ts: Get purchased quantity per category, sort = ' + JSON.stringify(sort));
+    this.logger.debug(`Purchased quantity per category, sort ${JSON.stringify(sort)}`);
     return getPurchasedQuantityPerCategory(sort);
   }
 
   async getPurchaseCnt() : Promise<number> {
     const purchaseCnt: number = await getPurchasesCnt();
-    this.logger.log('purchases.service.ts: Get purchase count:' + " purchaseCnt = " + purchaseCnt);
+    this.logger.debug(`Purchase count: ${purchaseCnt}`);
     return purchaseCnt;
   }
 
   async createDBPurchase(createPurchaseDto: CreatePurchaseDto): Promise<Purchase> {
-    this.logger.log('purchases.service.ts: Creating purchase:' + JSON.stringify(createPurchaseDto));
+    this.logger.debug(`Create purchase: ${JSON.stringify(createPurchaseDto)}`);
     return mapPurchaseDbError(() => createPurchase(createPurchaseDto), createPurchaseDto.product_id);
   }
 
   async updatePurchaseById(id: number, updateData: UpdatePurchaseDto): Promise<Purchase> {
-    this.logger.log('purchases.service.ts: Updating purchase:' + id + " updateData = " + JSON.stringify(updateData));
+    this.logger.debug(`Update purchase ${id}: ${JSON.stringify(updateData)}`);
     if (updateData.user_id === undefined && updateData.product_id === undefined && updateData.quantity === undefined) {
       throw new BadRequestException('No fields to update (allowed: user_id, product_id, quantity)');
     }
@@ -128,7 +124,6 @@ export class PurchasesService {
   }
 
   async deletePurchaseById(id: number): Promise<boolean> {
-    this.logger.log('purchases.service.ts: Deleting purchase by id:' + id);
     if (!isDbInteger(id) || !await deletePurchase(id)) {
       throw new NotFoundException(`Purchase with id ${id} not found`);
     }
@@ -136,7 +131,6 @@ export class PurchasesService {
   }
 
   async deleteAllPurchases(): Promise<number> {
-    this.logger.log('purchases.service.ts: Deleting all purchases');
     return deleteAllPurchases();
   }
 

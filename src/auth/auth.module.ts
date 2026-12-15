@@ -8,7 +8,6 @@ import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants, jwtSettings } from './constants';
 import { EncryptionService } from '../../utils/encryption/encryption.service';
 import { AuthGuard } from './auth.guard';
-import { CustomLogger } from '../../utils/logging/custom.logger';
 
 @Module({
   imports: [StaffModule
@@ -32,7 +31,6 @@ import { CustomLogger } from '../../utils/logging/custom.logger';
       provide: APP_GUARD,
       useClass: AuthGuard,
     },
-    CustomLogger
   ],
   exports: [AuthService, EncryptionService]
 })

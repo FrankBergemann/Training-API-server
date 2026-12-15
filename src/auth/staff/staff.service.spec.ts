@@ -2,17 +2,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { StaffService } from './staff.service';
 import { jwtConstants } from '../constants';
 import { EncryptionService } from '../../../utils/encryption/encryption.service';
-import { CustomLogger } from '../../../utils/logging/custom.logger';
 
 describe('StaffService', () => {
-  const mockLogger = { log: jest.fn() };
 
   async function createService(decrypt: (data: string) => string): Promise<StaffService> {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         StaffService,
         { provide: EncryptionService, useValue: { decrypt } },
-        { provide: CustomLogger, useValue: mockLogger },
       ],
     }).compile();
     return module.get<StaffService>(StaffService);

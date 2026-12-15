@@ -3,9 +3,9 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
-  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
+import { AppLogger } from '../../utils/logging/custom.logger';
 import { JwtService } from '@nestjs/jwt';
 import { jwtConstants, jwtSettings } from './constants';
 import { Request } from 'express';
@@ -14,7 +14,7 @@ import { IS_PUBLIC_KEY } from './decorators/public.decorator';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  private readonly logger = new Logger(AuthGuard.name);
+  private readonly logger = new AppLogger(AuthGuard.name);
 
   constructor(private jwtService: JwtService, private reflector: Reflector) {}
 

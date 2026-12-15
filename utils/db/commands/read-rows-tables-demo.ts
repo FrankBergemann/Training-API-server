@@ -21,6 +21,10 @@ import {
   deleteAllProducts,
   type Product,
 } from '../base/crud-products';
+import { logger } from '../../logging/debug';
+
+const log = logger('db');
+
 /*
 import {
   createTestData,
@@ -41,24 +45,24 @@ import {
  * ============================================================
  */
 async function demonstrateUserREAD(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║           USERS TABLE READ OPERATIONS                       ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║           USERS TABLE READ OPERATIONS                       ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
 
     // READ - Get all users
-    // console.log('🔍 READ - Getting all users...');
+    log.info('🔍 READ - Getting all users...');
     const allUsers = await getAllUsers(10, 0);
-    // console.log('All users:', allUsers, '\n');
+    log.debug('All users:', allUsers, '\n');
 
     // READ - Get by status
-    // console.log('🔍 READ - Getting active users...');
+    log.info('🔍 READ - Getting active users...');
     const activeUsers = await getUsersByStatus('active');
-    // console.log('Active users:', activeUsers, '\n');
+    log.debug('Active users:', activeUsers, '\n');
 
   } catch (error) {
-    console.error('❌ Error in user READ demo:', error);
+    log.error('❌ Error in user READ demo:', error);
   }
 }
 
@@ -68,17 +72,17 @@ async function demonstrateUserREAD(): Promise<void> {
  * ============================================================
  */
 async function demonstrateProductREAD(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║           PRODUCTS TABLE READ OPERATIONS                    ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║           PRODUCTS TABLE READ OPERATIONS                    ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
     // READ - Get all products
-    // console.log('🔍 READ - Getting all products...');
+    log.info('🔍 READ - Getting all products...');
     const allProducts = await getAllProducts();
-    // console.log('All products:', allProducts, '\n');
+    log.debug('All products:', allProducts, '\n');
   } catch (error) {
-    console.error('❌ Error in product READ demo:', error);
+    log.error('❌ Error in product READ demo:', error);
   }
 }
 /**
@@ -87,15 +91,15 @@ async function demonstrateProductREAD(): Promise<void> {
  * ============================================================
  */
 async function demonstrateTestDataREAD(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║          TEST_DATA TABLE READ OPERATIONS                    ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║          TEST_DATA TABLE READ OPERATIONS                    ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 /*
   try {
     // READ - Get all test data
-    // console.log('🔍 READ - Getting all test data...');
+    console.log('🔍 READ - Getting all test data...');
     const allTestData = await getAllTestData();
-    // console.log('All test data:', allTestData, '\n')
+    console.log('All test data:', allTestData, '\n')
 
   } catch (error) {
     console.error('❌ Error in test data READ demo:', error);
@@ -109,20 +113,20 @@ async function demonstrateTestDataREAD(): Promise<void> {
  */
 /*
 async function cleanup(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║                  CLEANUP OPERATIONS                         ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  console.log('\n╔════════════════════════════════════════════════════════════╗');
+  console.log('║                  CLEANUP OPERATIONS                         ║');
+  console.log('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
-    // console.log('🧹 Cleaning up test data...');
+    console.log('🧹 Cleaning up test data...');
     const deletedUsers = await deleteAllUsers();
     const deletedProducts = await deleteAllProducts();
     const deletedTestData = await deleteAllTestData();
 
-    // console.log(`\n✅ Cleanup complete:`);
-    // console.log(`  - Deleted ${deletedUsers} users`);
-    // console.log(`  - Deleted ${deletedProducts} products`);
-    // console.log(`  - Deleted ${deletedTestData} test data records`);
+    console.log(`\n✅ Cleanup complete:`);
+    console.log(`  - Deleted ${deletedUsers} users`);
+    console.log(`  - Deleted ${deletedProducts} products`);
+    console.log(`  - Deleted ${deletedTestData} test data records`);
   } catch (error) {
     console.error('❌ Error during cleanup:', error);
   }
@@ -140,11 +144,11 @@ async function main(): Promise<void> {
 //    await demonstrateTestDataREAD();
 //    await cleanup();
 
-    // console.log('\n╔════════════════════════════════════════════════════════════╗');
-    // console.log('║            ✅ ALL DEMONSTRATIONS COMPLETED                 ║');
-    // console.log('╚════════════════════════════════════════════════════════════╝\n');
+    log.info('\n╔════════════════════════════════════════════════════════════╗');
+    log.info('║            ✅ ALL DEMONSTRATIONS COMPLETED                 ║');
+    log.info('╚════════════════════════════════════════════════════════════╝\n');
   } catch (error) {
-    console.error('❌ Fatal error:', error);
+    log.error('❌ Fatal error:', error);
     process.exit(1);
   }
 }

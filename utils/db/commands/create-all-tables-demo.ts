@@ -5,22 +5,26 @@ import {
   createLocatorsTable,
   createGherkinStepsTable,
 } from '../base/pg-database';
+import { logger } from '../../logging/debug';
+
+const log = logger('db');
+
 
 async function main(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║             CREATE ALL TABLES DEMONSTRATION                ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║             CREATE ALL TABLES DEMONSTRATION                ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
-    // console.log('🗂️  Creating all tables...\n');
+    log.info('🗂️  Creating all tables...\n');
     await createUsersTable();
     await createProductsTable();
     await createTestDataTable();
     await createLocatorsTable();
     await createGherkinStepsTable();
-    // console.log('\n✅ All tables created successfully!\n');
+    log.info('\n✅ All tables created successfully!\n');
   } catch (error) {
-    console.error('❌ Error creating tables:', error);
+    log.error('❌ Error creating tables:', error);
     process.exit(1);
   }
 }

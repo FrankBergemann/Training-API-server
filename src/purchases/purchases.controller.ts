@@ -15,7 +15,7 @@ import { ApiProtected } from '../auth/decorators/api-protected.decorator';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { CategoryFilterQueryDto } from '../common/dto/category-filter-query.dto';
 import { QuantitySortQueryDto, parseQuantitySort } from './dto/quantity-sort-query.dto';
-import { CustomLogger } from '../../utils/logging/custom.logger'
+import { AppLogger } from '../../utils/logging/custom.logger';
 
 /*
 GET    /purchases                     -> up to 10 most recent purchases
@@ -40,20 +40,22 @@ DELETE /purchases
 @Controller('purchases')
 export class PurchasesController {
 
-  constructor(private readonly service: PurchasesService, private logger: CustomLogger) {}
+  private readonly logger = new AppLogger(PurchasesController.name);
+
+  constructor(private readonly service: PurchasesService) {}
 
   @Get() // GET /purchases, GET /purchases?category=...
   @ApiOkResponse({ type: [PurchaseDto], description: 'The 10 most recent purchases, of the given category only if category is set' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'category is empty or given more than once, or unknown query parameter' })
   getAllPurchases(@Query() query: CategoryFilterQueryDto) {
-    this.logger.log('purchases.controller.ts: Get all purchases' + (query.category === undefined ? '' : ' of category:' + query.category));
+    this.logger.debug(`Get purchases${query.category === undefined ? '' : ` of category ${query.category}`}`);
     return this.service.getAllPurchases(query.category);
   }
 
   @Get('count') // GET /purchases/count (must precede ':id')
   @ApiOkResponse({ schema: { type: 'integer', example: 3 }, description: 'Number of purchases' })
   getPurchaseCnt() {
-    this.logger.log('purchases.controller.ts: Get purchase count');
+    this.logger.debug('Get purchase count');
     return this.service.getPurchaseCnt();
   }
 
@@ -61,7 +63,7 @@ export class PurchasesController {
   @ApiOkResponse({ type: [UserPurchasedQuantityDto], description: 'Every user with the total quantity and the revenue (sum of total_price) of their purchases, ordered as given by sort, by default by quantity ascending (ties by name)' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid sort value or unknown query parameter' })
   getQuantityPerUser(@Query() query: QuantitySortQueryDto): Promise<UserPurchasedQuantityDto[]> {
-    this.logger.log('purchases.controller.ts: Get purchased quantity per user, sort = ' + query.sort);
+    this.logger.debug(`Get purchased quantity per user, sort ${query.sort}`);
     return this.service.getPurchasedQuantityPerUser(parseQuantitySort(query.sort));
   }
 
@@ -69,7 +71,7 @@ export class PurchasesController {
   @ApiOkResponse({ type: [ProductPurchasedQuantityDto], description: 'Every product name with the total quantity purchased by any user and the revenue (sum of total_price), ordered as given by sort, by default by revenue ascending (ties by name). Products sharing a name are added up' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid sort value or unknown query parameter' })
   getQuantityPerProduct(@Query() query: QuantitySortQueryDto): Promise<ProductPurchasedQuantityDto[]> {
-    this.logger.log('purchases.controller.ts: Get purchased quantity per product name, sort = ' + query.sort);
+    this.logger.debug(`Get purchased quantity per product name, sort ${query.sort}`);
     return this.service.getPurchasedQuantityPerProductName(parseQuantitySort(query.sort));
   }
 
@@ -77,7 +79,7 @@ export class PurchasesController {
   @ApiOkResponse({ type: [CategoryPurchasedQuantityDto], description: 'Every category present in the purchases with the total quantity purchased by any user and the revenue (sum of total_price), ordered as given by sort, by default by revenue ascending (ties by category)' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid sort value or unknown query parameter' })
   getQuantityPerCategory(@Query() query: QuantitySortQueryDto): Promise<CategoryPurchasedQuantityDto[]> {
-    this.logger.log('purchases.controller.ts: Get purchased quantity per category, sort = ' + query.sort);
+    this.logger.debug(`Get purchased quantity per category, sort ${query.sort}`);
     return this.service.getPurchasedQuantityPerCategory(parseQuantitySort(query.sort));
   }
 
@@ -85,7 +87,7 @@ export class PurchasesController {
   @ApiOkResponse({ type: [PurchaseDto], description: 'All purchases of the user, most recent first' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'userId is not an integer' })
   getByUser(@Param('userId', ParseIntPipe) userId: number) {
-    this.logger.log('purchases.controller.ts: Get purchases of user:' + userId);
+    this.logger.debug(`Get purchases of user ${userId}`);
     return this.service.getPurchasesByUserId(userId);
   }
 
@@ -93,7 +95,7 @@ export class PurchasesController {
   @ApiOkResponse({ schema: { type: 'integer', example: 12 }, description: 'Total quantity of all purchases of the user, 0 if there are none' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'userId is not an integer' })
   getQuantityByUser(@Param('userId', ParseIntPipe) userId: number) {
-    this.logger.log('purchases.controller.ts: Get purchased quantity of user:' + userId);
+    this.logger.debug(`Get purchased quantity of user ${userId}`);
     return this.service.getPurchasedQuantityByUserId(userId);
   }
 
@@ -101,7 +103,7 @@ export class PurchasesController {
   @ApiOkResponse({ type: [PurchaseDto], description: 'All purchases of the product, most recent first' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'productId is not an integer' })
   getByProduct(@Param('productId', ParseIntPipe) productId: number) {
-    this.logger.log('purchases.controller.ts: Get purchases of product:' + productId);
+    this.logger.debug(`Get purchases of product ${productId}`);
     return this.service.getPurchasesByProductId(productId);
   }
 
@@ -109,7 +111,7 @@ export class PurchasesController {
   @ApiOkResponse({ schema: { type: 'integer', example: 12 }, description: 'Total quantity of all purchases of the product, 0 if there are none' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'productId is not an integer' })
   getQuantityByProduct(@Param('productId', ParseIntPipe) productId: number) {
-    this.logger.log('purchases.controller.ts: Get purchased quantity of product:' + productId);
+    this.logger.debug(`Get purchased quantity of product ${productId}`);
     return this.service.getPurchasedQuantityByProductId(productId);
   }
 
@@ -118,7 +120,7 @@ export class PurchasesController {
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'id is not an integer' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown purchase id' })
   getOne(@Param('id', ParseIntPipe) id: number) {
-    this.logger.log('purchases.controller.ts: Get purchase:' + id);
+    this.logger.debug(`Get purchase ${id}`);
     return this.service.getPurchaseById(id);
   }
 
@@ -126,7 +128,7 @@ export class PurchasesController {
   @ApiCreatedResponse({ type: PurchaseDto, description: 'category and total_price are derived from the product' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid request body, unknown user or product, or product without category' })
   create(@Body() createPurchaseDto: CreatePurchaseDto) {
-    this.logger.log('purchases.controller.ts: Creating purchase:' + " createPurchaseDto = " + JSON.stringify(createPurchaseDto));
+    this.logger.info(`Create purchase of product ${createPurchaseDto.product_id} by user ${createPurchaseDto.user_id}`);
     return this.service.createDBPurchase(createPurchaseDto);
   }
 
@@ -135,7 +137,7 @@ export class PurchasesController {
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid id or request body, unknown user or product, or no fields to update' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown purchase id' })
   update(@Param('id', ParseIntPipe) id: number, @Body() updatePurchaseDto: UpdatePurchaseDto) {
-    this.logger.log('purchases.controller.ts: Updating purchase:' + id + " updatePurchaseDto = " + JSON.stringify(updatePurchaseDto));
+    this.logger.info(`Update purchase ${id}`);
     return this.service.updatePurchaseById(id, updatePurchaseDto);
   }
 
@@ -144,14 +146,14 @@ export class PurchasesController {
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'id is not an integer' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown purchase id' })
   remove(@Param('id', ParseIntPipe) id: number) {
-    this.logger.log('purchases.controller.ts: Deleting purchase by id:' + id);
+    this.logger.info(`Delete purchase ${id}`);
     return this.service.deletePurchaseById(id);
   }
 
   @Delete() // DELETE /purchases
   @ApiOkResponse({ schema: { type: 'integer', example: 3 }, description: 'Number of deleted purchases' })
   removeAll() {
-    this.logger.log('purchases.controller.ts: Deleting all purchases');
+    this.logger.info('Delete all purchases');
     return this.service.deleteAllPurchases();
   }
 }

@@ -1,6 +1,10 @@
 import { createPurchase } from '../base/crud-purchases';
 import { getUserByName } from '../base/crud-users';
 import { getProductBySku } from '../base/crud-products';
+import { logger } from '../../logging/debug';
+
+const log = logger('db');
+
 
 /**
  * ============================================================
@@ -10,9 +14,9 @@ import { getProductBySku } from '../base/crud-products';
  * ============================================================
  */
 async function demonstratePurchaseINSERT(): Promise<void> {
-  // console.log('\n╔════════════════════════════════════════════════════════════╗');
-  // console.log('║           PURCHASES TABLE INSERT OPERATION                  ║');
-  // console.log('╚════════════════════════════════════════════════════════════╝\n');
+  log.info('\n╔════════════════════════════════════════════════════════════╗');
+  log.info('║           PURCHASES TABLE INSERT OPERATION                  ║');
+  log.info('╚════════════════════════════════════════════════════════════╝\n');
 
   try {
     const alice = await getUserByName('Alice Johnson');
@@ -26,17 +30,17 @@ async function demonstratePurchaseINSERT(): Promise<void> {
     }
 
     // CREATE - Add new purchases (category and total_price are derived from the product)
-    // console.log('📝 INSERT - Adding new purchases...');
+    log.info('📝 INSERT - Adding new purchases...');
     const purchase1 = await createPurchase({ user_id: alice.id, product_id: laptop.id, quantity: 1 });
-    // console.log('Purchase 1:', purchase1, '\n');
+    log.debug('Purchase 1:', purchase1, '\n');
 
     const purchase2 = await createPurchase({ user_id: alice.id, product_id: cable.id, quantity: 2 });
-    // console.log('Purchase 2:', purchase2, '\n');
+    log.debug('Purchase 2:', purchase2, '\n');
 
     const purchase3 = await createPurchase({ user_id: bob.id, product_id: mouse.id, quantity: 1 });
-    // console.log('Purchase 3:', purchase3, '\n');
+    log.debug('Purchase 3:', purchase3, '\n');
   } catch (error) {
-    console.error('❌ Error in purchase CRUD demo:', error);
+    log.error('❌ Error in purchase CRUD demo:', error);
   }
 }
 
@@ -44,11 +48,11 @@ async function main(): Promise<void> {
   try {
     await demonstratePurchaseINSERT();
 
-    // console.log('\n╔════════════════════════════════════════════════════════════╗');
-    // console.log('║            ✅ ALL INSERT STATEMENTS COMPLETED              ║');
-    // console.log('╚════════════════════════════════════════════════════════════╝\n');
+    log.info('\n╔════════════════════════════════════════════════════════════╗');
+    log.info('║            ✅ ALL INSERT STATEMENTS COMPLETED              ║');
+    log.info('╚════════════════════════════════════════════════════════════╝\n');
   } catch (error) {
-    console.error('❌ Fatal error:', error);
+    log.error('❌ Fatal error:', error);
     process.exit(1);
   }
 }

@@ -1,16 +1,20 @@
 import { stopPostgresDatabase } from '../base/pg-database';
+import { logger } from '../../logging/debug';
+
+const log = logger('db');
+
 
 async function main(): Promise<void> {
-  // console.log('\n============================================================');
-  // console.log('                 STOP POSTGRESQL DATABASE');
-  // console.log('============================================================\n');
+  log.info('\n============================================================');
+  log.info('                 STOP POSTGRESQL DATABASE');
+  log.info('============================================================\n');
 
   try {
-    // console.log('Stopping database...\n');
+    log.info('Stopping database...\n');
     await stopPostgresDatabase();
-    // console.log('\nDatabase stopped successfully.\n');
+    log.info('\nDatabase stopped successfully.\n');
   } catch (error) {
-    console.error('Error stopping database:', error);
+    log.error('Error stopping database:', error);
     process.exit(1);
   }
 }

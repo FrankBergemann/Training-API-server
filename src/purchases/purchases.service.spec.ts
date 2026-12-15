@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PurchasesService } from './purchases.service';
-import { CustomLogger } from '../../utils/logging/custom.logger';
 import { createPurchase, updatePurchase } from '../../utils/db/base/crud-purchases';
 
 // No database in unit tests: only the writes are replaced, the other functions stay real (and are never reached)
@@ -31,7 +30,7 @@ describe('PurchasesService', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
     const module: TestingModule = await Test.createTestingModule({
-      providers: [PurchasesService, CustomLogger],
+      providers: [PurchasesService],
     }).compile();
 
     service = module.get<PurchasesService>(PurchasesService);

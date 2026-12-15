@@ -1,10 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { UnauthorizedException } from '@nestjs/common';
+import { Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { StaffService } from './staff/staff.service';
 import { EncryptionService } from '../../utils/encryption/encryption.service';
-import { CustomLogger } from '../../utils/logging/custom.logger';
+import { AppLogger } from '../../utils/logging/custom.logger';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -20,7 +20,6 @@ describe('AuthService', () => {
       name === 'staff' ? { staffId: 2, staffname: 'staff', password: 'secret' } : undefined),
   };
   const mockJwtService = { sign: jest.fn().mockReturnValue('token') };
-  const mockLogger = { log: jest.fn(), debug: jest.fn(), error: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -29,7 +28,6 @@ describe('AuthService', () => {
         { provide: StaffService, useValue: mockStaffService },
         { provide: JwtService, useValue: mockJwtService },
         { provide: EncryptionService, useValue: mockEncryptionService },
-        { provide: CustomLogger, useValue: mockLogger },
       ],
     }).compile();
 
@@ -53,11 +51,51 @@ describe('AuthService', () => {
     await expect(service.signIn('staff', 'secret')).rejects.toThrow(UnauthorizedException);
   });
 
-  it('never logs the password', async () => {
-    await service.signIn('enc:staff', 'enc:secret').catch(() => undefined);
-    await service.signIn('enc:staff', 'enc:wrong').catch(() => undefined);
-    const logged = JSON.stringify([mockLogger.log.mock.calls, mockLogger.debug.mock.calls, mockLogger.error.mock.calls]);
-    expect(logged).not.toContain('secret');
-    expect(logged).not.toContain('wrong');
+  describe('logging', () => {
+    const levels = ['error', 'warn', 'log', 'debug', 'verbose'] as const;
+    let spies: jest.SpyInstance[];
+    let info: jest.SpyInstance;
+    let warn: jest.SpyInstance;
+    let error: jest.SpyInstance;
+
+    beforeEach(() => {
+      spies = levels.map((level) => jest.spyOn(Logger.prototype, level).mockImplementation(() => undefined));
+      warn = spies[levels.indexOf('warn')];
+      error = spies[levels.indexOf('error')];
+      info = jest.spyOn(AppLogger.prototype, 'info').mockImplementation(() => undefined);
+      spies.push(info);
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('logs a successful sign-in at info, by staff id', async () => {
+      await service.signIn('enc:staff', 'enc:secret');
+      expect(info).toHaveBeenCalledWith('Staff 2 signed in');
+    });
+
+    it('logs a rejected sign-in as warn, not as error', async () => {
+      await service.signIn('enc:staff', 'enc:wrong').catch(() => undefined);
+      await service.signIn('staff', 'secret').catch(() => undefined);
+      expect(warn).toHaveBeenCalledTimes(2);
+      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^Sign-in rejected: /));
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('logs an unexpected failure as error with its stack', async () => {
+      mockJwtService.sign.mockImplementationOnce(() => {
+        throw new Error('signing failed');
+      });
+      await expect(service.signIn('enc:staff', 'enc:secret')).rejects.toThrow(UnauthorizedException);
+      expect(error).toHaveBeenCalledWith('Sign-in failed: signing failed', expect.stringContaining('Error: signing failed'));
+    });
+
+    it('never logs the password or the credentials as sent', async () => {
+      await service.signIn('enc:staff', 'enc:secret').catch(() => undefined);
+      await service.signIn('enc:staff', 'enc:typo-Pa55').catch(() => undefined);
+      const logged = JSON.stringify(spies.map((spy) => spy.mock.calls));
+      expect(logged).not.toContain('secret');
+      expect(logged).not.toContain('typo-Pa55');
+      expect(logged).not.toContain('enc:');
+    });
   });
 });

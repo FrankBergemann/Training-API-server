@@ -1,19 +1,24 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
-import { CustomLogger } from '../utils/logging/custom.logger';
+import { AppLogger, CustomLogger } from '../utils/logging/custom.logger';
 declare const module: any;
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule, {
-    logger: new CustomLogger() 
-  });
+  // Created here, not at module level: .env is read by the AppModule imports, so LOG_* settings are known by now
+  const logger = new CustomLogger();
+  const app = await NestFactory.create(AppModule, { logger });
   configureApp(app);
-  await app.listen(process.env.PORT ?? 3030);
+  const port = process.env.PORT ?? 3030;
+  await app.listen(port);
+  new AppLogger('Bootstrap').info(`Listening on port ${port}; logging: ${logger.describe()}`);
 
-    if (module.hot) {
+  if (module.hot) {
     module.hot.accept();
-    module.hot.dispose(() => app.close());
+    module.hot.dispose(async () => {
+      await app.close();
+      logger.close();
+    });
   }
 }
 bootstrap();

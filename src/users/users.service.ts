@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import {
   createUser,
@@ -19,14 +19,14 @@ import {
 } from '../../utils/db/base/crud-users';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { CustomLogger } from '../../utils/logging/custom.logger';
+import { AppLogger } from '../../utils/logging/custom.logger';
 import { mapDbError } from '../common/db/map-db-error';
 
 
 @Injectable()
 export class UsersService {
 
-  constructor(private logger: CustomLogger){}
+  private readonly logger = new AppLogger(UsersService.name);
 
   async getAllUserNames() : Promise<string[] | null> {
     const input = await getAllUserNames(10, 0);
@@ -37,7 +37,7 @@ export class UsersService {
 
   async getUserByName(name: string) : Promise<User> {
     const user = await getUserByName(name);
-    this.logger.log('users.services.ts: Get user by name:' + " user = " + user);
+    this.logger.debug(`User ${name}: ${JSON.stringify(user)}`);
     if (!user) {
       throw new NotFoundException(`User with name ${name} not found`);
     }
@@ -47,7 +47,7 @@ export class UsersService {
   // 404 if no user has this name, 409 if several have (users.name is UNIQUE, so only as a safeguard)
   async getUserIdByName(name: string): Promise<number> {
     const ids = await getUserIdsByName(name);
-    this.logger.log('users.services.ts: Get user id by name:' + name + " ids = " + JSON.stringify(ids));
+    this.logger.debug(`Ids of user name ${name}: ${JSON.stringify(ids)}`);
     if (ids.length === 0) {
       throw new NotFoundException(`User with name ${name} not found`);
     }
@@ -59,12 +59,12 @@ export class UsersService {
 
   async getUserCnt() : Promise<number | null> {
     const userCnt: number = await getUsersCnt();
-    this.logger.log('users.services.ts: Get user count:' + " userCnt = " + userCnt);
+    this.logger.debug(`User count: ${userCnt}`);
     return userCnt;
   }
 
   async createDBUser(createUserDto: CreateUserDto): Promise<User> {
-    this.logger.log('users.services.ts: Creating user:' + createUserDto);
+    this.logger.debug(`Create user: ${JSON.stringify(createUserDto)}`);
     const newUser = await mapDbError(() => createUser(createUserDto));
 //      createUserDto.name, createUserDto.age, createUserDto.email, createUserDto.status);
 
@@ -72,7 +72,7 @@ export class UsersService {
   }
 
   async updateUserByName(name: string, updateData: UpdateUserDto): Promise<User> {
-    this.logger.log('users.services.ts: Updating user:' + name + " updateData = " + updateData);
+    this.logger.debug(`Update user ${name}: ${JSON.stringify(updateData)}`);
     // the name identifies the user and is not updated by updateUserByName()
     const { name: _name, ...updatableData } = updateData;
     if (Object.values(updatableData).every( (value) => value === undefined )) {
@@ -84,7 +84,6 @@ export class UsersService {
     return updatedUser;
   }
   async deleteUserByName(name: string): Promise<boolean> {
-    this.logger.log('users.services.ts: Deleting user by name:'+ name);
     if (!await deleteUserByName(name)) {
       throw new NotFoundException(`User with name ${name} not found`);
     }
@@ -92,7 +91,6 @@ export class UsersService {
   }
 
   async deleteAllUsers(): Promise<number> {
-    this.logger.log('users.services.ts: Deleting all users');
     const deletedCount = await deleteAllUsers();
     return deletedCount;
   } 

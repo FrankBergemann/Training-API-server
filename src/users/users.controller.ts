@@ -1,5 +1,4 @@
 import { Controller, Get, Post, Param, Body, Put, Delete } from '@nestjs/common';
-///import  { logger }  from '../../utils/logging/custom.logger';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -15,7 +14,7 @@ import {
 import { UserDto } from './dto/user.dto';
 import { ApiProtected } from '../auth/decorators/api-protected.decorator';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
-import { CustomLogger } from '../../utils/logging/custom.logger'
+import { AppLogger } from '../../utils/logging/custom.logger';
 
 @ApiTags('users')
 @ApiProtected()
@@ -41,17 +40,15 @@ export interface User {
 }
 */
 
-  private readonly service: UsersService;
+  private readonly logger = new AppLogger(UsersController.name);
 
-  constructor(private logger: CustomLogger) {
-    this.service = new UsersService(logger);
-  }
+  constructor(private readonly service: UsersService) {}
 
   @Get() // GET /users
   @ApiOkResponse({ type: [String], description: 'Names of the 10 most recent users' })
   getAllUserNames() {
 //    console.log('users.controller.ts: Get all user names');
-    this.logger.log('users.controller.ts: Get all user names');
+    this.logger.debug('Get user names');
     return this.service.getAllUserNames();
 //    return ['Alice', 'Bob', 'Charlie'];
   }
@@ -59,7 +56,7 @@ export interface User {
   @Get('count')
   @ApiOkResponse({ schema: { type: 'integer', example: 3 }, description: 'Number of users' })
   getUserCnt() {
-    this.logger.log('users.controller.ts: Get user count');
+    this.logger.debug('Get user count');
     return this.service.getUserCnt();
   }
 
@@ -67,7 +64,7 @@ export interface User {
   @ApiOkResponse({ type: UserDto })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown user name' })
     getOne(@Param('name') name: string) {
-      this.logger.log('users.controller.ts: Get user:' + name);
+      this.logger.debug(`Get user ${name}`);
 //      console.log('users.controller.ts: Get user:', name);
       return this.service.getUserByName(name);
   }
@@ -77,7 +74,7 @@ export interface User {
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid request body' })
   @ApiConflictResponse({ type: ErrorResponseDto, description: 'name or email already exists' })
   create(@Body() createUserDto: CreateUserDto) {
-    this.logger.log('users.controller.ts: Creating user:' + " createUserDto = " + createUserDto);
+    this.logger.info(`Create user ${createUserDto.name}`);
 //    console.log('users.controller.ts: Creating user:', " createUserDto = ", createUserDto);
     return this.service.createDBUser(createUserDto);
   }
@@ -89,7 +86,7 @@ export interface User {
   @ApiConflictResponse({ type: ErrorResponseDto, description: 'email already exists' })
   update(@Param('name') name: string, @Body() updateUserDto: UpdateUserDto) {
 //    console.log('users.controller.ts: Updating user:', name, " updateUserDto = ", updateUserDto);
-    this.logger.log('users.controller.ts: Updating user:' + name + " updateUserDto = " + updateUserDto);
+    this.logger.info(`Update user ${name}`);
     return this.service.updateUserByName(name, updateUserDto);
 //    return `This action updates a #${name} user`;
   }
@@ -99,7 +96,7 @@ export interface User {
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown user name' })
   remove(@Param('name') name: string) {
 //    console.log('users.controller.ts: Deleting user by name:', name);
- this.logger.log('users.controller.ts: Deleting user by name:' + name);
+    this.logger.info(`Delete user ${name}`);
     return this.service.deleteUserByName(name)
   }
   
@@ -107,7 +104,7 @@ export interface User {
   @ApiOkResponse({ schema: { type: 'integer', example: 3 }, description: 'Number of deleted users (their purchases are deleted too)' })
   removeAll() {
 //    console.log('users.controller.ts: Deleting all users');
-    this.logger.log('users.controller.ts: Deleting all users')
+    this.logger.info('Delete all users');
     return this.service.deleteAllUsers();
   } 
 }

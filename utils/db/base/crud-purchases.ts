@@ -1,4 +1,8 @@
 import { createSupermarketDatabasePool as createDatabasePool } from './pg-database';
+import { logger } from '../../logging/debug';
+
+const log = logger('db');
+
 
 /**
  * Purchase type for database operations
@@ -40,10 +44,10 @@ export async function createPurchase(purchase: Purchase): Promise<Purchase> {
     const values = [purchase.user_id, purchase.product_id, purchase.quantity];
 
     const result = await pool.query(query, values);
-    // console.log(`✓ Purchase created: product ${purchase.product_id} by user ${purchase.user_id} (ID: ${result.rows[0].id})`);
+    log.debug(`✓ Purchase created: product ${purchase.product_id} by user ${purchase.user_id} (ID: ${result.rows[0].id})`);
     return result.rows[0];
   } catch (error) {
-    console.error('✗ Error creating purchase:', error);
+    log.error('✗ Error creating purchase:', error);
     throw error;
   } finally {
     await pool.end();
@@ -63,13 +67,13 @@ export async function getPurchaseById(purchaseId: number): Promise<Purchase | nu
     const result = await pool.query(query, [purchaseId]);
 
     if (result.rows.length === 0) {
-      // console.log(`⚠ Purchase with ID ${purchaseId} not found`);
+      log.debug(`⚠ Purchase with ID ${purchaseId} not found`);
       return null;
     }
 
     return result.rows[0];
   } catch (error) {
-    console.error('✗ Error fetching purchase:', error);
+    log.error('✗ Error fetching purchase:', error);
     throw error;
   } finally {
     await pool.end();
@@ -95,10 +99,10 @@ export async function getAllPurchases(limit: number = 100, offset: number = 0, c
     `;
 
     const result = await pool.query(query, [limit, offset, category ?? null]);
-    // console.log(`✓ Retrieved ${result.rows.length} purchases` + (category === undefined ? '' : ` in category '${category}'`));
+    log.debug(`✓ Retrieved ${result.rows.length} purchases` + (category === undefined ? '' : ` in category '${category}'`));
     return result.rows;
   } catch (error) {
-    console.error('✗ Error fetching all purchases:', error);
+    log.error('✗ Error fetching all purchases:', error);
     throw error;
   } finally {
     await pool.end();
@@ -116,10 +120,10 @@ export async function getPurchasesByUserId(userId: number): Promise<Purchase[]> 
   try {
     const query = 'SELECT * FROM purchases WHERE user_id = $1 ORDER BY created_at DESC;';
     const result = await pool.query(query, [userId]);
-    // console.log(`✓ Found ${result.rows.length} purchases of user ${userId}`);
+    log.debug(`✓ Found ${result.rows.length} purchases of user ${userId}`);
     return result.rows;
   } catch (error) {
-    console.error('✗ Error fetching purchases by user:', error);
+    log.error('✗ Error fetching purchases by user:', error);
     throw error;
   } finally {
     await pool.end();
@@ -137,10 +141,10 @@ export async function getPurchasesByProductId(productId: number): Promise<Purcha
   try {
     const query = 'SELECT * FROM purchases WHERE product_id = $1 ORDER BY created_at DESC;';
     const result = await pool.query(query, [productId]);
-    // console.log(`✓ Found ${result.rows.length} purchases of product ${productId}`);
+    log.debug(`✓ Found ${result.rows.length} purchases of product ${productId}`);
     return result.rows;
   } catch (error) {
-    console.error('✗ Error fetching purchases by product:', error);
+    log.error('✗ Error fetching purchases by product:', error);
     throw error;
   } finally {
     await pool.end();
@@ -160,10 +164,10 @@ export async function getPurchasedQuantityByUserId(userId: number): Promise<numb
     // SUM over integers is a bigint, which pg returns as a string
     const query = 'SELECT COALESCE(SUM(quantity), 0) AS quantity FROM purchases WHERE user_id = $1;';
     const result = await pool.query(query, [userId]);
-    // console.log(`✓ User ${userId} has a purchased quantity of ${result.rows[0].quantity}`);
+    log.debug(`✓ User ${userId} has a purchased quantity of ${result.rows[0].quantity}`);
     return parseInt(result.rows[0].quantity);
   } catch (error) {
-    console.error('✗ Error summing purchased quantity by user:', error);
+    log.error('✗ Error summing purchased quantity by user:', error);
     throw error;
   } finally {
     await pool.end();
@@ -182,10 +186,10 @@ export async function getPurchasedQuantityByProductId(productId: number): Promis
     // SUM over integers is a bigint, which pg returns as a string
     const query = 'SELECT COALESCE(SUM(quantity), 0) AS quantity FROM purchases WHERE product_id = $1;';
     const result = await pool.query(query, [productId]);
-    // console.log(`✓ Product ${productId} has a purchased quantity of ${result.rows[0].quantity}`);
+    log.debug(`✓ Product ${productId} has a purchased quantity of ${result.rows[0].quantity}`);
     return parseInt(result.rows[0].quantity);
   } catch (error) {
-    console.error('✗ Error summing purchased quantity by product:', error);
+    log.error('✗ Error summing purchased quantity by product:', error);
     throw error;
   } finally {
     await pool.end();
@@ -232,12 +236,12 @@ export async function getPurchasedQuantityPerUser(
       ORDER BY ${quantityOrderBy(sort, 'u.name')};
     `;
     const result = await pool.query(query);
-    // console.log(`✓ Summed purchased quantities of ${result.rows.length} users`);
+    log.debug(`✓ Summed purchased quantities of ${result.rows.length} users`);
     // SUM over integers is a bigint, which pg returns as a string
     // SUM over NUMERIC is NUMERIC, which the type parser in pg-database.ts already returns as a number
     return result.rows.map((row) => ({ name: row.name, quantity: parseInt(row.quantity), revenue: row.revenue }));
   } catch (error) {
-    console.error('✗ Error summing purchased quantity per user:', error);
+    log.error('✗ Error summing purchased quantity per user:', error);
     throw error;
   } finally {
     await pool.end();
@@ -264,12 +268,12 @@ export async function getPurchasedQuantityPerProductName(
       ORDER BY ${quantityOrderBy(sort, 'pr.product_name')};
     `;
     const result = await pool.query(query);
-    // console.log(`✓ Summed purchased quantities of ${result.rows.length} product names`);
+    log.debug(`✓ Summed purchased quantities of ${result.rows.length} product names`);
     // SUM over integers is a bigint, which pg returns as a string
     // SUM over NUMERIC is NUMERIC, which the type parser in pg-database.ts already returns as a number
     return result.rows.map((row) => ({ product_name: row.product_name, quantity: parseInt(row.quantity), revenue: row.revenue }));
   } catch (error) {
-    console.error('✗ Error summing purchased quantity per product name:', error);
+    log.error('✗ Error summing purchased quantity per product name:', error);
     throw error;
   } finally {
     await pool.end();
@@ -295,12 +299,12 @@ export async function getPurchasedQuantityPerCategory(
       ORDER BY ${quantityOrderBy(sort, 'p.category')};
     `;
     const result = await pool.query(query);
-    // console.log(`✓ Summed purchased quantities of ${result.rows.length} categories`);
+    log.debug(`✓ Summed purchased quantities of ${result.rows.length} categories`);
     // SUM over integers is a bigint, which pg returns as a string
     // SUM over NUMERIC is NUMERIC, which the type parser in pg-database.ts already returns as a number
     return result.rows.map((row) => ({ category: row.category, quantity: parseInt(row.quantity), revenue: row.revenue }));
   } catch (error) {
-    console.error('✗ Error summing purchased quantity per category:', error);
+    log.error('✗ Error summing purchased quantity per category:', error);
     throw error;
   } finally {
     await pool.end();
@@ -318,10 +322,10 @@ export async function getPurchasesByCategory(category: string): Promise<Purchase
   try {
     const query = 'SELECT * FROM purchases WHERE category = $1 ORDER BY created_at DESC;';
     const result = await pool.query(query, [category]);
-    // console.log(`✓ Found ${result.rows.length} purchases in category '${category}'`);
+    log.debug(`✓ Found ${result.rows.length} purchases in category '${category}'`);
     return result.rows;
   } catch (error) {
-    console.error('✗ Error fetching purchases by category:', error);
+    log.error('✗ Error fetching purchases by category:', error);
     throw error;
   } finally {
     await pool.end();
@@ -338,10 +342,10 @@ export async function getPurchasesCnt(): Promise<number> {
   try {
     const query = 'SELECT COUNT(*) as count FROM purchases;';
     const result = await pool.query(query);
-    // console.log(`✓ Found ${result.rows[0].count} purchases`);
+    log.debug(`✓ Found ${result.rows[0].count} purchases`);
     return parseInt(result.rows[0].count);
   } catch (error) {
-    console.error('✗ Error counting purchases:', error);
+    log.error('✗ Error counting purchases:', error);
     throw error;
   } finally {
     await pool.end();
@@ -403,14 +407,14 @@ export async function updatePurchase(purchaseId: number, updates: Partial<Purcha
     const result = await pool.query(query, values);
 
     if (result.rows.length === 0) {
-      // console.log(`⚠ Purchase with ID ${purchaseId} not found`);
+      log.debug(`⚠ Purchase with ID ${purchaseId} not found`);
       return null;
     }
 
-    // console.log(`✓ Purchase ${purchaseId} updated successfully`);
+    log.debug(`✓ Purchase ${purchaseId} updated successfully`);
     return result.rows[0];
   } catch (error) {
-    console.error('✗ Error updating purchase:', error);
+    log.error('✗ Error updating purchase:', error);
     throw error;
   } finally {
     await pool.end();
@@ -430,14 +434,14 @@ export async function deletePurchase(purchaseId: number): Promise<boolean> {
     const result = await pool.query(query, [purchaseId]);
 
     if (result.rows.length === 0) {
-      // console.log(`⚠ Purchase with ID ${purchaseId} not found`);
+      log.debug(`⚠ Purchase with ID ${purchaseId} not found`);
       return false;
     }
 
-    // console.log(`✓ Purchase ${purchaseId} deleted successfully`);
+    log.debug(`✓ Purchase ${purchaseId} deleted successfully`);
     return true;
   } catch (error) {
-    console.error('✗ Error deleting purchase:', error);
+    log.error('✗ Error deleting purchase:', error);
     throw error;
   } finally {
     await pool.end();
@@ -454,10 +458,10 @@ export async function deleteAllPurchases(): Promise<number> {
   try {
     const query = 'DELETE FROM purchases;';
     const result = await pool.query(query);
-    // console.log(`✓ Deleted ${result.rowCount} purchases`);
+    log.debug(`✓ Deleted ${result.rowCount} purchases`);
     return result.rowCount || 0;
   } catch (error) {
-    console.error('✗ Error deleting all purchases:', error);
+    log.error('✗ Error deleting all purchases:', error);
     throw error;
   } finally {
     await pool.end();

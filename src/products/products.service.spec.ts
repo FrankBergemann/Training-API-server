@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProductsService } from './products.service';
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { CustomLogger } from '../../utils/logging/custom.logger';
 import { getProductIdsByName } from '../../utils/db/base/crud-products';
 
 // No database in unit tests: only the id lookup is replaced, the other functions stay real
@@ -16,7 +15,7 @@ describe('ProductsService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ProductsService, CustomLogger],
+      providers: [ProductsService],
     }).compile();
 
     service = module.get<ProductsService>(ProductsService);

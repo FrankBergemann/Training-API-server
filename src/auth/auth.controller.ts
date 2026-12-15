@@ -7,13 +7,14 @@ import { SignInDto } from './dto/sign-in.dto';
 import { AccessTokenDto } from './dto/access-token.dto';
 import { ProfileDto } from './dto/profile.dto';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
-import { CustomLogger } from '../../utils/logging/custom.logger';
+import { AppLogger } from '../../utils/logging/custom.logger';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-    // Controller methods would go here
-  constructor(private authService: AuthService, private logger: CustomLogger) {}
+  private readonly logger = new AppLogger(AuthController.name);
+
+  constructor(private authService: AuthService) {}
 
   @Public()
   @HttpCode(HttpStatus.OK)
@@ -22,7 +23,8 @@ export class AuthController {
   @ApiUnauthorizedResponse({ type: ErrorResponseDto, description: 'Invalid credentials' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'staffname or password missing' })
   signIn(@Body() signInDto: SignInDto): Promise<AccessTokenDto> {
-    this.logger.log(`signIn called with user name ${signInDto.staffname}`);
+    // The staff name arrives encrypted and is a credential: not logged
+    this.logger.debug('Sign-in requested');
     return this.authService.signIn(signInDto.staffname, signInDto.password);
   }
 
